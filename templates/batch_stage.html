@@ -1,0 +1,496 @@
+
+{% extends "base.html" %}
+{% from "partials/stage_scenes.html" import scene %}
+{% set active_page = "production" %}
+
+{% block title %}Batch Processing | SaBroso{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/production.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/batch_stage.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="batch-page">
+
+    <a class="batch-back" href="{{ url_for('production') }}">
+        ← Back to Production
+    </a>
+
+    <div class="batch-header">
+        <div>
+            <span class="production-eyebrow">
+                PRODUCTION STAGE TRACKING
+            </span>
+            <h1>{{ batch.batch_code }}</h1>
+            <p>Sorting Cycle: {{ batch.cycle_code }}</p>
+        </div>
+        <span class="production-status
+                     status-{{ batch.status|lower }}">
+            {{ batch.status|replace('_', ' ')|title }}
+        </span>
+    </div>
+
+    {% if message == "completed" %}
+    <div class="production-success" role="status">
+        Stage processing successfully recorded.
+    </div>
+    {% elif message == "undone" %}
+    <div class="production-success" role="status">
+        The latest stage was undone. You can now record it again.
+    </div>
+    {% elif message == "cancelled" %}
+    <div class="production-success" role="status">
+        The batch was cancelled.
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="production-error" role="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if waiting_for %}
+    <div class="batch-waiting-panel" role="status">
+        <strong>This batch is waiting.</strong>
+        It opens automatically when <strong>{{ waiting_for }}</strong>
+        finishes Sorting. Batches in a cycle are processed in order.
+    </div>
+    {% endif %}
+
+    <div class="batch-summary">
+        <div class="batch-summary-card">
+            <span>Initial Batch Weight</span>
+            <strong>
+                {{ "%.3f"|format(batch.initial_weight_kg) }} kg
+            </strong>
+        </div>
+
+        <div class="batch-summary-card">
+            <span>Current Stage</span>
+            <strong>
+                {{ batch.current_stage|title }}
+            </strong>
+        </div>
+
+        <div class="batch-summary-card">
+            <span>Expected Stage Input</span>
+            <strong>
+                {{ "%.3f"|format(expected_input) }} kg
+            </strong>
+        </div>
+    </div>
+
+    <section class="production-panel">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Production Progress</h2>
+                <p>Each stage must be completed in sequence.</p>
+            </div>
+        </div>
+
+        <div class="batch-progress">
+            {% for stage in stages %}
+            <div class="batch-progress-step
+                {% if stage.stage_code in completed %}
+                    is-complete
+                {% elif stage.stage_code == batch.current_stage
+                       and batch.status != 'COMPLETED' %}
+                    is-current
+                {% endif %}">
+
+                <span class="batch-step-number">
+                    {{ "%02d"|format(stage.stage_order) }}
+                </span>
+
+                <strong>{{ stage.stage_name }}</strong>
+
+                <small>
+                    {% if stage.stage_code in completed %}
+                        Completed
+                    {% elif stage.stage_code == batch.current_stage
+                            and batch.status != 'COMPLETED' %}
+                        Current Stage
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if can_manage and batch.status not in
+          ['COMPLETED', 'CANCELLED'] and
+          batch.cycle_status != 'CANCELLED' and current_stage
+          and not waiting_for %}
+
+    <section class="production-panel">
+        <div class="production-panel-heading">
+            <div class="stage-now">
+                {{ scene(current_stage.stage_code, size="md") }}
+                <div>
+                    <span class="production-eyebrow">
+                        STAGE {{ current_stage.stage_order }} OF 6
+                    </span>
+                    <h2>
+                        Complete {{ current_stage.stage_name }}
+                    </h2>
+                    <p>
+                        Record the actual measurements for this batch.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('complete_batch_stage',
+                                 batch_id=batch.batch_id) }}"
+              class="batch-form"
+              id="stageForm">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="batch-form-grid">
+
+                <label class="production-field">
+                    Processing Date *
+                    <input type="date"
+                           name="processing_date"
+                           value="{{ today }}"
+                           required>
+                </label>
+
+                <label class="production-field">
+                    Input Weight (kg)
+                    <input type="number"
+                           id="stageInput"
+                           value="{{ '%.3f'|format(expected_input) }}"
+                           readonly>
+                </label>
+
+                <label class="production-field">
+                    Output Weight (kg) *
+                    <input type="number"
+                           id="stageOutput"
+                           name="output_weight_kg"
+                           min="0"
+                           max="{{ '%.3f'|format(expected_input) }}"
+                           step="0.001"
+                           placeholder="0.000"
+                           required>
+                </label>
+
+                <label class="production-field">
+                    Waste Quantity (kg)
+                    <input type="number"
+                           id="stageWaste"
+                           name="waste_quantity"
+                           min="0"
+                           step="0.001"
+                           value="0.000"
+                           required>
+                </label>
+
+                <label class="production-field">
+                    Waste Type
+                    <input type="text"
+                           name="waste_type"
+                           maxlength="100"
+                           placeholder="e.g. damaged beans, shells">
+                </label>
+
+                <label class="production-field">
+                    Waste Reason
+                    <input type="text"
+                           name="waste_reason"
+                           maxlength="255"
+                           placeholder="Optional explanation">
+                </label>
+
+            </div>
+
+            <label class="production-field">
+                Processing Notes
+                <textarea name="notes"
+                          rows="3"
+                          placeholder="Observations during processing"></textarea>
+            </label>
+
+            <div class="batch-balance">
+                <span>Unaccounted Weight</span>
+                <strong id="unaccountedWeight">—</strong>
+                <small>
+                    Input minus output minus recorded waste.
+                    Any remaining weight should be reviewed
+                    before completing the stage.
+                </small>
+            </div>
+
+            <div class="batch-form-actions">
+                <button type="submit"
+                        class="production-primary"
+                        id="completeStageButton">
+                    Complete {{ current_stage.stage_name }}
+                </button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+
+    {% set batch_locked = batch.status == 'CANCELLED'
+                          or batch.cycle_status == 'CANCELLED' %}
+
+    {% if can_manage and not batch_locked
+          and (last_record or batch.status != 'COMPLETED') %}
+    <section class="production-panel correction-panel">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Corrections</h2>
+                <p>
+                    Fix wrong entries. Every correction requires a
+                    reason and is saved in the batch log.
+                </p>
+            </div>
+        </div>
+
+        <div class="correction-grid">
+
+            {% if last_record %}
+            <details class="correction-card">
+                <summary>
+                    <strong>Undo {{ last_record.stage_name }}</strong>
+                    <span>
+                        Removes the latest stage record and its waste
+                        so it can be entered again.
+                    </span>
+                </summary>
+
+                <form method="POST"
+                      action="{{ url_for('undo_batch_stage',
+                                         batch_id=batch.batch_id) }}"
+                      class="correction-form"
+                      data-confirm="Undo {{ last_record.stage_name }} for {{ batch.batch_code }}? Its weights and waste will be removed.">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <p class="correction-detail">
+                        Recorded: input
+                        {{ "%.3f"|format(last_record.input_weight_kg or 0) }} kg,
+                        output
+                        {{ "%.3f"|format(last_record.output_weight_kg or 0) }} kg,
+                        waste
+                        {{ "%.3f"|format(last_record.waste|sum(attribute='waste_quantity')) }} kg.
+                    </p>
+
+                    <label class="production-field">
+                        Reason *
+                        <input type="text" name="reason"
+                               maxlength="255" required
+                               placeholder="e.g. wrong output weight entered">
+                    </label>
+
+                    <button type="submit" class="correction-button">
+                        Undo {{ last_record.stage_name }}
+                    </button>
+                </form>
+            </details>
+            {% endif %}
+
+            {% if batch.status not in ['COMPLETED', 'CANCELLED'] %}
+            <details class="correction-card is-danger">
+                <summary>
+                    <strong>Cancel Batch</strong>
+                    <span>
+                        {% if records %}
+                            Stops this batch. Processing has started,
+                            so its cacao is treated as consumed.
+                        {% else %}
+                            Stops this batch and returns its
+                            {{ "%.3f"|format(batch.initial_weight_kg) }} kg
+                            of cacao to stock.
+                        {% endif %}
+                    </span>
+                </summary>
+
+                <form method="POST"
+                      action="{{ url_for('cancel_batch',
+                                         batch_id=batch.batch_id) }}"
+                      class="correction-form"
+                      data-confirm="Cancel {{ batch.batch_code }}? This cannot be reversed.">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <label class="production-field">
+                        Reason *
+                        <input type="text" name="reason"
+                               maxlength="255" required
+                               placeholder="e.g. batch created by mistake">
+                    </label>
+
+                    <button type="submit"
+                            class="correction-button is-danger">
+                        Cancel Batch
+                    </button>
+                </form>
+            </details>
+            {% endif %}
+
+        </div>
+    </section>
+    {% endif %}
+
+    {% if batch.notes %}
+    <section class="production-panel">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Batch Log</h2>
+                <p>Notes and corrections recorded for this batch.</p>
+            </div>
+        </div>
+
+        <ul class="batch-log">
+            {% for line in batch.notes.splitlines() if line.strip() %}
+            <li>{{ line }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="production-panel">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Processing History</h2>
+                <p>Recorded weights and waste for each stage.</p>
+            </div>
+        </div>
+
+        <div class="production-table-wrap">
+            <table class="production-table">
+                <thead>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Date</th>
+                        <th>Input</th>
+                        <th>Output</th>
+                        <th>Waste</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>
+                            <strong>{{ record.stage_name }}</strong>
+                        </td>
+                        <td>{{ record.processing_date }}</td>
+                        <td>
+                            {{ "%.3f"|format(
+                                record.input_weight_kg or 0
+                            ) }} kg
+                        </td>
+                        <td>
+                            {{ "%.3f"|format(
+                                record.output_weight_kg or 0
+                            ) }} kg
+                        </td>
+                        <td>
+                            {% set total_waste =
+                                record.waste
+                                |sum(attribute='waste_quantity') %}
+                            {{ "%.3f"|format(total_waste) }} kg
+
+                            {% for waste in record.waste %}
+                            <small class="batch-waste-detail">
+                                {{ waste.waste_type }}
+                                {% if waste.waste_reason %}
+                                    — {{ waste.waste_reason }}
+                                {% endif %}
+                            </small>
+                            {% endfor %}
+                        </td>
+                        <td>{{ record.status|title }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="production-empty">
+                            No stage processing recorded yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confirmation for correction forms (undo / cancel).
+document.querySelectorAll(".correction-form").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+        if (!confirm(form.dataset.confirm)) {
+            event.preventDefault();
+        }
+    });
+});
+
+(function () {
+    const form = document.getElementById("stageForm");
+    if (!form) return;
+
+    const input = document.getElementById("stageInput");
+    const output = document.getElementById("stageOutput");
+    const waste = document.getElementById("stageWaste");
+    const balance = document.getElementById("unaccountedWeight");
+
+    function updateBalance() {
+        const initial = Number(input.value);
+        const produced = Number(output.value);
+        const discarded = Number(waste.value);
+
+        if (output.value === "" || waste.value === "") {
+            balance.textContent = "—";
+            return;
+        }
+
+        const remaining = initial - produced - discarded;
+        balance.textContent = remaining.toFixed(3) + " kg";
+        balance.style.color =
+            remaining < -0.000001 ? "#b42318" : "";
+    }
+
+    output.addEventListener("input", updateBalance);
+    waste.addEventListener("input", updateBalance);
+
+    form.addEventListener("submit", function (event) {
+        const initial = Number(input.value);
+        const produced = Number(output.value);
+        const discarded = Number(waste.value);
+
+        if (produced + discarded > initial + 0.000001) {
+            event.preventDefault();
+            alert("Output plus waste cannot exceed input weight.");
+            return;
+        }
+
+        if (!confirm(
+            "Complete this stage and save the measurements? " +
+            "Saved stage records cannot yet be edited."
+        )) {
+            event.preventDefault();
+        }
+    });
+})();
+</script>
+{% endblock %}

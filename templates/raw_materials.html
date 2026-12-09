@@ -1,0 +1,665 @@
+
+{% extends "base.html" %}
+
+{% set active_page = "raw_materials" %}
+
+{% block title %}
+Raw Materials | SaBroso
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/raw_materials.css') }}">
+
+<style>
+    .material-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .material-action {
+        border: 1px solid #d8c9b6;
+        border-radius: 7px;
+        padding: 7px 11px;
+        background: #fff;
+        color: #563c29;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .material-action:hover {
+        background: #f4ede3;
+    }
+
+    .material-action.danger {
+        color: #a43d36;
+        border-color: #e3c1bd;
+    }
+
+    .material-action.danger:hover {
+        background: #fff0ed;
+    }
+
+    .material-action:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .material-detail {
+        padding: 12px 0;
+        border-bottom: 1px solid #eee3d5;
+    }
+
+    .material-detail small {
+        display: block;
+        color: #877666;
+        margin-bottom: 5px;
+    }
+
+    .material-detail strong {
+        color: #3e2a1d;
+        overflow-wrap: anywhere;
+    }
+
+    .readonly-code {
+        background: #f5f0e8;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #6a5542;
+        margin-bottom: 18px;
+    }
+
+    .material-modal {
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="materials-heading">
+    <div>
+        <span class="materials-eyebrow">
+            INVENTORY MANAGEMENT
+        </span>
+
+        <h1>Raw Materials</h1>
+
+        <p>
+            Register and manage materials used in
+            SaBroso chocolate production.
+        </p>
+    </div>
+
+    {% if can_manage %}
+    <button type="button"
+            class="add-material-btn"
+            id="openMaterialModal">
+        + Add Raw Material
+    </button>
+    {% endif %}
+</section>
+
+
+{% if message == "added" %}
+<div class="material-alert success-alert" role="status">
+    Raw material successfully added.
+</div>
+{% elif message == "updated" %}
+<div class="material-alert success-alert" role="status">
+    Raw material successfully updated.
+</div>
+{% elif message == "deleted" %}
+<div class="material-alert success-alert" role="status">
+    Material deactivated successfully.
+</div>
+{% endif %}
+
+
+<section class="content-panel materials-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Material Inventory</h2>
+            <p>Registered raw materials and their details</p>
+        </div>
+
+        <span class="material-count">
+            {{ materials | length }} materials
+        </span>
+    </div>
+
+    <div class="materials-table-wrap">
+        <table class="materials-table">
+            <thead>
+                <tr>
+                    <th>Material Code</th>
+                    <th>Material Name</th>
+                    <th>Unit</th>
+                    <th>Minimum Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>
+                        <span class="material-code">
+                            {{ material.material_code }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ material.material_name }}
+                        </strong>
+
+                        {% if material.description %}
+                        <span class="material-description">
+                            {{ material.description }}
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ material.unit }}</td>
+
+                    <td>
+                        {{ "%.3f"|format(material.minimum_stock) }}
+                    </td>
+
+                    <td>
+                        <span class="material-status
+                            {% if material.status == 'ACTIVE' %}
+                                status-active
+                            {% else %}
+                                status-inactive
+                            {% endif %}">
+                            {{ material.status | title }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="material-actions">
+
+                            <button type="button"
+                                    class="material-action view-btn"
+                                    data-id="{{ material.material_id }}">
+                                View
+                            </button>
+
+                            {% if can_manage %}
+                            <button type="button"
+                                    class="material-action edit-btn"
+                                    data-id="{{ material.material_id }}">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                    class="material-action danger delete-btn"
+                                    data-id="{{ material.material_id }}"
+                                    {% if material.status == 'INACTIVE' %}
+                                    disabled
+                                    {% endif %}>
+                                Delete
+                            </button>
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="materials-empty">
+                        <div class="empty-symbol">◈</div>
+                        <strong>No raw materials registered</strong>
+                        <p>
+                            Add your first raw material to begin.
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+{% if can_manage %}
+
+<!-- ADD MATERIAL -->
+
+<div class="modal-overlay"
+     id="materialModal"
+     {% if not open_modal %}hidden{% endif %}>
+
+    <div class="material-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="addTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="materials-eyebrow">
+                    NEW MATERIAL
+                </span>
+
+                <h2 id="addTitle">Add Raw Material</h2>
+                <p>Register a new material for production.</p>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    data-close
+                    aria-label="Close dialog">
+                &times;
+            </button>
+        </div>
+
+        {% if error %}
+        <div class="material-alert error-alert" role="alert">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('raw_materials') }}"
+              method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="modal-body">
+
+                <div class="readonly-code">
+                    Material Code:
+                    <strong>
+                        Automatically generated upon saving
+                    </strong>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="addName">
+                            Material Name *
+                        </label>
+
+                        <input type="text"
+                               id="addName"
+                               name="material_name"
+                               maxlength="150"
+                               value="{{ form_data.get('material_name', '') }}"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="addUnit">Unit *</label>
+
+                        {% set selected_unit = form_data.get('unit', 'kg') %}
+
+                        <select id="addUnit" name="unit" required>
+                            {% for value, label in [
+                                ('kg', 'Kilograms'),
+                                ('g', 'Grams'),
+                                ('pcs', 'Pieces'),
+                                ('pack', 'Packs'),
+                                ('L', 'Liters')
+                            ] %}
+                            <option value="{{ value }}"
+                                {% if selected_unit == value %}selected{% endif %}>
+                                {{ label }} ({{ value }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="addDescription">
+                            Description
+                        </label>
+
+                        <textarea id="addDescription"
+                                  name="description"
+                                  rows="3">{{ form_data.get('description', '') }}</textarea>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="addMinimum">
+                            Minimum Stock *
+                        </label>
+
+                        <input type="number"
+                               id="addMinimum"
+                               name="minimum_stock"
+                               min="0"
+                               step="0.001"
+                               value="{{ form_data.get('minimum_stock', '0.000') }}"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="addStatus">
+                            Status *
+                        </label>
+
+                        {% set selected_status = form_data.get('status', 'ACTIVE') %}
+
+                        <select id="addStatus" name="status" required>
+                            <option value="ACTIVE"
+                                {% if selected_status == 'ACTIVE' %}selected{% endif %}>
+                                Active
+                            </option>
+
+                            <option value="INACTIVE"
+                                {% if selected_status == 'INACTIVE' %}selected{% endif %}>
+                                Inactive
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <p class="form-note">
+                    Registering a material does not automatically
+                    add inventory stock.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="cancel-btn"
+                        data-close>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="save-material-btn">
+                    Save Material
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endif %}
+
+
+<!-- VIEW MATERIAL -->
+
+<div class="modal-overlay" id="viewModal" hidden>
+    <div class="material-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="viewTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="materials-eyebrow">
+                    MATERIAL DETAILS
+                </span>
+
+                <h2 id="viewTitle">View Raw Material</h2>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    data-close
+                    aria-label="Close dialog">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="material-detail">
+                <small>Material Code</small>
+                <strong id="viewCode"></strong>
+            </div>
+
+            <div class="material-detail">
+                <small>Material Name</small>
+                <strong id="viewName"></strong>
+            </div>
+
+            <div class="material-detail">
+                <small>Description</small>
+                <strong id="viewDescription"></strong>
+            </div>
+
+            <div class="material-detail">
+                <small>Unit</small>
+                <strong id="viewUnit"></strong>
+            </div>
+
+            <div class="material-detail">
+                <small>Minimum Stock</small>
+                <strong id="viewMinimum"></strong>
+            </div>
+
+            <div class="material-detail">
+                <small>Status</small>
+                <strong id="viewStatus"></strong>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button type="button"
+                    class="cancel-btn"
+                    data-close>
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+{% if can_manage %}
+
+<!-- EDIT MATERIAL -->
+
+<div class="modal-overlay" id="editModal" hidden>
+    <div class="material-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="editTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="materials-eyebrow">
+                    UPDATE MATERIAL
+                </span>
+
+                <h2 id="editTitle">Edit Raw Material</h2>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    data-close
+                    aria-label="Close dialog">
+                &times;
+            </button>
+        </div>
+
+        <form id="editForm" method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="modal-body">
+
+                <div class="readonly-code">
+                    Material Code:
+                    <strong id="editCode"></strong>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="editName">
+                            Material Name *
+                        </label>
+
+                        <input type="text"
+                               id="editName"
+                               name="material_name"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="editUnit">Unit *</label>
+
+                        <select id="editUnit" name="unit" required>
+                            <option value="kg">Kilograms (kg)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="pcs">Pieces (pcs)</option>
+                            <option value="pack">Packs (pack)</option>
+                            <option value="L">Liters (L)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="editDescription">
+                            Description
+                        </label>
+
+                        <textarea id="editDescription"
+                                  name="description"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="editMinimum">
+                            Minimum Stock *
+                        </label>
+
+                        <input type="number"
+                               id="editMinimum"
+                               name="minimum_stock"
+                               min="0"
+                               step="0.001"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="editStatus">
+                            Status *
+                        </label>
+
+                        <select id="editStatus" name="status">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="cancel-btn"
+                        data-close>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="save-material-btn">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- DELETE CONFIRMATION -->
+
+<div class="modal-overlay" id="deleteModal" hidden>
+    <div class="material-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="deleteTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="materials-eyebrow">
+                    CONFIRM ACTION
+                </span>
+
+                <h2 id="deleteTitle">
+                    Deactivate Material
+                </h2>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    data-close
+                    aria-label="Close dialog">
+                &times;
+            </button>
+        </div>
+
+        <form id="deleteForm" method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="modal-body">
+                <p>
+                    Are you sure you want to deactivate
+                    <strong id="deleteName"></strong>?
+                </p>
+
+                <p class="form-note">
+                    Historical records will be preserved.
+                    You can restore the material by editing
+                    its status back to Active.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="cancel-btn"
+                        data-close>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="save-material-btn">
+                    Confirm Deactivation
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script id="materialsData" type="application/json">
+    {{ materials | tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='js/raw_materials.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SaBroso Production Management{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/base.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/stage_animation.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/guide.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
+    {# Phone layout: loaded last so it can adjust page styles. #}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <img
+                src="{{ url_for('static', filename='images/sabroso-logo.jpg') }}"
+                alt="SaBroso Logo">
+
+            <div class="brand-info">
+                <strong>SaBroso</strong>
+                <span>Production Management</span>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                Overview
+            </a>
+
+            <a href="{{ url_for('raw_materials') }}"
+               class="nav-link {% if active_page == 'raw_materials' %}active{% endif %}">
+                Raw Materials
+            </a>
+
+            
+<a href="{{ url_for('deliveries') }}"
+   class="nav-link {% if active_page == 'deliveries' %}active{% endif %}">
+    Deliveries
+</a>
+
+
+            
+<a href="{{ url_for('production') }}"
+   class="nav-link {% if active_page == 'production' %}active{% endif %}">
+                Production
+            </a>
+
+            <a href="{{ url_for('finished_lots') }}"
+               class="nav-link {% if active_page == 'finished_lots' %}active{% endif %}">
+                Finished Lots
+            </a>
+
+            <a href="{{ url_for('reports') }}"
+               class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+                Reports
+            </a>
+
+        </nav>
+
+        <div class="topbar-actions">
+
+            <button type="button" class="guide-open-btn" data-open-guide
+                    title="How to use the system">
+                <span class="q" aria-hidden="true">?</span>
+                <span class="guide-label">Guide</span>
+            </button>
+
+            <div class="user-info">
+                <span class="user-avatar">
+                    {{ session.get('full_name', 'A')[0] | upper }}
+                </span>
+
+                <div class="user-details">
+                    <strong>
+                        {{ session.get('full_name', 'Administrator') }}
+                    </strong>
+                    <span>
+                        {{ session.get('role', '') }}
+                    </span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="logout-btn">
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</header>
+
+<main class="dashboard-container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="dashboard-footer">
+    &copy; 2026 SaBroso Chocolate Manufacturing
+</footer>
+
+{% if session.get('user_id') %}
+    {% include "partials/guide.html" %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/base.js') }}"></script>
+<script src="{{ url_for('static', filename='js/guide.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

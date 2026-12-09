@@ -1,0 +1,51 @@
+
+/* =========================================
+   SABROSO SHARED STYLES
+   ========================================= */
+
+:root {
+    --sb-brown: #563c29;
+    --sb-brown-dark: #3e2a1d;
+    --sb-muted: #877666;
+    --sb-border: #e4d8c9;
+    --sb-cream: #faf6f0;
+}
+
+/* Hide elements using the HTML hidden attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* Prevent scrolling while a modal is open */
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Accessible focus indicator */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #a77a45;
+    outline-offset: 3px;
+}
+
+/* Shared button transition */
+button {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+/* Responsive navigation */
+@media (max-width: 850px) {
+    .topbar-inner {
+        flex-wrap: wrap;
+    }
+
+    .main-nav {
+        flex-wrap: wrap;
+    }
+}

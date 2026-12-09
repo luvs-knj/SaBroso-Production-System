@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+{% set active_page = "deliveries" %}
+
+{% block title %}Deliveries | SaBroso{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+ href="{{ url_for('static', filename='css/deliveries.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="delivery-heading">
+    <div>
+        <span class="delivery-eyebrow">INVENTORY MANAGEMENT</span>
+        <h1>Raw Material Deliveries</h1>
+        <p>Record supplier deliveries and confirm incoming inventory.</p>
+    </div>
+
+    {% if can_manage %}
+    <button class="delivery-primary" type="button"
+            id="newDeliveryBtn">+ New Delivery</button>
+    {% endif %}
+</section>
+
+{% if message in ['added','received','cancelled'] %}
+<div class="delivery-notice" role="status">
+    {% if message == 'added' %}
+        Delivery saved as draft. No inventory was added.
+    {% elif message == 'received' %}
+        Delivery received and inventory updated.
+    {% else %}
+        Draft delivery cancelled.
+    {% endif %}
+</div>
+{% endif %}
+
+<section class="delivery-panel">
+    <div class="delivery-panel-header">
+        <div>
+            <h2>Delivery Records</h2>
+            <p>Track pending, received, and cancelled deliveries.</p>
+        </div>
+        <span>{{ deliveries|length }} records</span>
+    </div>
+
+    <div class="delivery-table-scroll">
+        <table class="delivery-table">
+            <thead>
+                <tr>
+                    <th>Delivery No.</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for delivery in deliveries %}
+                <tr>
+                    <td><strong>{{ delivery.delivery_number }}</strong></td>
+                    <td>{{ delivery.delivery_date }}</td>
+                    <td>{{ delivery.supplier_name or 'Not specified' }}</td>
+                    <td>{{ delivery.item_count }}</td>
+                    <td>
+                        <span class="delivery-status
+                            status-{{ delivery.status|lower }}">
+                            {{ delivery.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="delivery-actions">
+                            <button type="button"
+                                    class="delivery-secondary view-delivery"
+                                    data-id="{{ delivery.delivery_id }}">
+                                View
+                            </button>
+
+                            {% if can_manage and delivery.status == 'DRAFT' %}
+                            <form method="POST"
+                                  action="{{ url_for('receive_delivery', delivery_id=delivery.delivery_id) }}"
+                                  onsubmit="return confirm('Confirm receipt? Inventory will increase.');">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token }}">
+                                <button class="delivery-primary small"
+                                        type="submit">Receive</button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('cancel_delivery', delivery_id=delivery.delivery_id) }}"
+                                  onsubmit="return confirm('Cancel this draft delivery?');">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token }}">
+                                <button class="delivery-danger"
+                                        type="submit">Cancel</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="delivery-empty">
+                        No deliveries recorded yet.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if can_manage %}
+<div class="delivery-overlay" id="newDeliveryModal" hidden>
+    <div class="delivery-dialog" role="dialog"
+         aria-modal="true" aria-labelledby="newDeliveryTitle">
+        <div class="delivery-dialog-header">
+            <div>
+                <span class="delivery-eyebrow">NEW DELIVERY</span>
+                <h2 id="newDeliveryTitle">Record Raw Material Delivery</h2>
+            </div>
+            <button type="button" class="delivery-close"
+                    data-close-delivery aria-label="Close">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('add_delivery') }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="delivery-dialog-body">
+                <div class="delivery-form-grid">
+                    <label>
+                        Supplier Name
+                        <input name="supplier_name" maxlength="150"
+                               placeholder="Supplier or source">
+                    </label>
+
+                    <label>
+                        Delivery Date *
+                        <input type="date" name="delivery_date"
+                               value="{{ today }}" required>
+                    </label>
+
+                    <label class="wide">
+                        Reference Number
+                        <input name="reference_number" maxlength="100"
+                               placeholder="Invoice or receipt number">
+                    </label>
+
+                    <label class="wide">
+                        Notes
+                        <textarea name="notes" rows="2"
+                                  placeholder="Optional delivery notes"></textarea>
+                    </label>
+                </div>
+
+                <div class="delivery-items-heading">
+                    <h3>Materials Delivered</h3>
+                    <button type="button" class="delivery-secondary"
+                            id="addDeliveryItem">+ Add Item</button>
+                </div>
+
+                <div id="deliveryItemRows"></div>
+
+                <p class="delivery-hint">
+                    Quantities use the registered unit of each material.
+                    Saving creates a draft only; receiving adds stock.
+                </p>
+            </div>
+
+            <div class="delivery-dialog-footer">
+                <button type="button" class="delivery-secondary"
+                        data-close-delivery>Cancel</button>
+                <button type="submit" class="delivery-primary">
+                    Save Draft
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="delivery-overlay" id="viewDeliveryModal" hidden>
+    <div class="delivery-dialog" role="dialog"
+         aria-modal="true" aria-labelledby="viewDeliveryTitle">
+        <div class="delivery-dialog-header">
+            <h2 id="viewDeliveryTitle">Delivery Details</h2>
+            <button type="button" class="delivery-close"
+                    data-close-delivery aria-label="Close">&times;</button>
+        </div>
+        <div class="delivery-dialog-body" id="deliveryDetails"></div>
+        <div class="delivery-dialog-footer">
+            <button type="button" class="delivery-secondary"
+                    data-close-delivery>Close</button>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="deliveryRecordsData">
+    {{ deliveries|tojson }}
+</script>
+
+<script type="application/json" id="deliveryMaterialsData">
+    {{ materials|tojson }}
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/deliveries.js') }}"></script>
+{% endblock %}

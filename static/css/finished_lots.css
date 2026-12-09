@@ -1,0 +1,237 @@
+
+/* =========================================
+   FINISHED LOTS PAGE
+   (builds on production.css)
+   ========================================= */
+
+.status-active {
+    background: #e7f4e5;
+    color: #3c7443;
+}
+
+.status-inactive {
+    background: #f1ece6;
+    color: #7a6553;
+}
+
+.lot-setup-hint {
+    background: #fff8ec;
+    border: 1px solid #f0dcb8;
+    color: #7a5a23;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.lot-setup-hint a {
+    color: #81502d;
+    font-weight: 700;
+}
+
+.lot-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.lot-empty .stage-scene {
+    width: 110px;
+}
+
+.lot-muted {
+    display: block;
+    color: #8b7868;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+/* Add-product form under the products table */
+.product-form {
+    display: grid;
+    grid-template-columns: 1.2fr .6fr 1.6fr auto;
+    gap: 12px;
+    align-items: end;
+    padding: 16px 23px 22px;
+    border-top: 1px solid #eee6db;
+}
+
+.product-form .production-primary {
+    height: 44px;
+    margin-bottom: 17px;
+}
+
+.lot-dialog .production-field select,
+.product-form .production-field select {
+    font-weight: 500;
+}
+
+/* New lot dialog */
+.lot-dialog {
+    width: min(620px, 100%);
+}
+
+.lot-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.lot-batch-picker {
+    border: 1px solid #e6d9ca;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.lot-batch-picker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #faf6f0;
+    border-bottom: 1px solid #eee6db;
+    font-size: 13px;
+    color: #503928;
+}
+
+.lot-select-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.lot-batch-list {
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.lot-batch-option {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3ece3;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.lot-batch-option:last-child {
+    border-bottom: none;
+}
+
+.lot-batch-option:hover {
+    background: #fffaf3;
+}
+
+.lot-batch-option input {
+    width: 17px;
+    height: 17px;
+    accent-color: #62452f;
+}
+
+.lot-batch-option small {
+    display: block;
+    color: #8b7868;
+    font-size: 11.5px;
+}
+
+.lot-batch-option em {
+    font-style: normal;
+    font-weight: 700;
+    color: #503928;
+}
+
+/* View lot dialog */
+.lot-details {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.lot-details th,
+.lot-details td {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0e7dc;
+    text-align: left;
+}
+
+.lot-details th {
+    color: #8b7868;
+    font-weight: 600;
+    width: 45%;
+}
+
+.lot-subheading {
+    margin: 20px 0 0;
+    font-size: 15px;
+    color: #38251a;
+}
+
+.lot-notes {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lot-notes p {
+    margin: 0;
+    font-size: 12.5px;
+    background: #faf6f1;
+    border-left: 3px solid #c9a27c;
+    padding: 7px 10px;
+    border-radius: 0 6px 6px 0;
+}
+
+.lot-cancel-form {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+    padding: 0 22px 16px;
+    flex-wrap: wrap;
+}
+
+.lot-cancel-form .production-field {
+    flex: 1 1 220px;
+}
+
+@media (max-width: 760px) {
+    .product-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .product-form-wide,
+    .product-form .production-primary {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .product-form {
+        padding: 14px 16px 18px;
+    }
+
+    .lot-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lot-cancel-form {
+        padding: 0 16px 14px;
+    }
+
+    .lot-cancel-form .production-primary {
+        width: 100%;
+    }
+
+    /* The lot details table stays a simple two-column list on phones. */
+    table.rt.lot-details tr {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+    }
+}

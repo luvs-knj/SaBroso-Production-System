@@ -1,0 +1,258 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+    --gold: #D9A21B;
+    --brown: #925B25;
+    --dark: #171717;
+    --cream: #FAF8F3;
+    --border: #E8E2D9;
+    --muted: #82796E;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* LEFT PANEL */
+
+.brand-section {
+    position: relative;
+    overflow: hidden;
+    background: #34251C;
+    min-height: 100vh;
+}
+
+.brand-image {
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        url('../images/sabroso-background.jpg');
+
+    background-size: cover;
+    background-position: center;
+}
+
+.brand-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 55px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(22, 17, 13, 0.30),
+        rgba(22, 17, 13, 0.15) 35%,
+        rgba(22, 17, 13, 0.88)
+    );
+
+    color: white;
+}
+
+.brand-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.brand-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 60px);
+    line-height: 1.12;
+    font-weight: 600;
+    max-width: 520px;
+}
+
+.brand-text p {
+    margin-top: 18px;
+    font-size: 15px;
+    color: #F1E8D9;
+}
+
+/* RIGHT PANEL */
+
+.form-section {
+    min-height: 100vh;
+    padding: 40px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 390px;
+}
+
+.logo {
+    display: block;
+    width: 210px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 28px;
+    mix-blend-mode: multiply;
+}
+
+.welcome {
+    margin-bottom: 32px;
+}
+
+.welcome h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.input-group {
+    margin-bottom: 22px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.input-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.input-group input:focus {
+    border-color: var(--brown);
+    box-shadow: 0 0 0 3px rgba(146, 91, 37, 0.10);
+}
+
+.input-group input::placeholder {
+    color: #A9A29B;
+}
+
+.login-btn {
+    width: 100%;
+    height: 49px;
+
+    background: var(--brown);
+    border: none;
+    border-radius: 8px;
+
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s,
+                transform 0.2s;
+}
+
+.login-btn:hover {
+    background: #70431C;
+}
+
+.login-btn:active {
+    transform: scale(0.99);
+}
+
+#formMessage {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.form-footer {
+    margin-top: 35px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.copyright {
+    position: absolute;
+    bottom: 25px;
+    text-align: center;
+    color: #A49B90;
+    font-size: 11px;
+}
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+    .login-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-section {
+        min-height: 210px;
+    }
+
+    .brand-overlay {
+        padding: 25px;
+    }
+
+    .brand-text h1 {
+        font-size: 27px;
+    }
+
+    .brand-text p {
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .brand-label {
+        font-size: 9px;
+    }
+
+    .form-section {
+        min-height: auto;
+        padding: 50px 25px 75px;
+    }
+
+    .welcome h2 {
+        font-size: 29px;
+    }
+
+    .copyright {
+        bottom: 20px;
+    }
+}

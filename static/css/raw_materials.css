@@ -1,0 +1,646 @@
+
+/* ==========================================
+   SABROSO - RAW MATERIALS MODULE
+========================================== */
+
+:root {
+    --rm-cocoa: #55351f;
+    --rm-cocoa-light: #855a2b;
+    --rm-gold: #d8a62b;
+    --rm-cream: #faf8f3;
+    --rm-white: #ffffff;
+    --rm-text: #332b25;
+    --rm-muted: #81776e;
+    --rm-border: #e9e3da;
+    --rm-green: #28744a;
+    --rm-red: #b63d35;
+}
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.materials-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin: 30px 0;
+}
+
+.materials-heading h1 {
+    margin: 6px 0 8px;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--rm-cocoa);
+}
+
+.materials-heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--rm-muted);
+}
+
+.materials-eyebrow {
+    display: block;
+    color: #a77935;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* ==========================================
+   ADD MATERIAL BUTTON
+========================================== */
+
+.add-material-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+
+    background: var(--rm-cocoa);
+    color: white;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.add-material-btn span {
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.add-material-btn:hover {
+    background: var(--rm-cocoa-light);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(85, 53, 31, 0.15);
+}
+
+.add-material-btn:active {
+    transform: translateY(0);
+}
+
+/* ==========================================
+   MATERIAL INVENTORY PANEL
+========================================== */
+
+.materials-panel {
+    margin-top: 20px;
+}
+
+.materials-panel .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.material-count {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 12px;
+    border-radius: 30px;
+
+    background: #f4eee4;
+    color: var(--rm-cocoa-light);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   INVENTORY TABLE
+========================================== */
+
+.materials-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.materials-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 650px;
+}
+
+.materials-table thead {
+    background: #f8f4ed;
+}
+
+.materials-table th {
+    padding: 16px 18px;
+    color: var(--rm-cocoa);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.materials-table th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.materials-table th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.materials-table td {
+    padding: 17px 18px;
+    border-bottom: 1px solid var(--rm-border);
+
+    font-size: 13px;
+    color: var(--rm-text);
+    vertical-align: middle;
+}
+
+.materials-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.materials-table tbody tr:hover {
+    background: #fcfaf6;
+}
+
+.materials-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.materials-table td strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rm-text);
+}
+
+.material-code {
+    display: inline-block;
+
+    padding: 6px 10px;
+    border-radius: 7px;
+
+    background: #f5eee3;
+    color: var(--rm-cocoa);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.material-description {
+    display: block;
+    margin-top: 5px;
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--rm-muted);
+}
+
+/* ==========================================
+   MATERIAL STATUS
+========================================== */
+
+.material-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 12px;
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-active {
+    background: #e8f5eb;
+    color: var(--rm-green);
+}
+
+.status-inactive {
+    background: #f2efec;
+    color: #77716b;
+}
+
+/* ==========================================
+   EMPTY INVENTORY STATE
+========================================== */
+
+.materials-empty {
+    padding: 55px 20px !important;
+    text-align: center;
+}
+
+.materials-empty strong {
+    font-size: 15px !important;
+    color: var(--rm-cocoa) !important;
+}
+
+.materials-empty p {
+    margin-top: 8px;
+    color: var(--rm-muted);
+    font-size: 13px;
+}
+
+.empty-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+
+    border-radius: 18px;
+
+    background: #f4eee4;
+    color: var(--rm-gold);
+
+    font-size: 30px;
+}
+
+/* ==========================================
+   ALERT MESSAGES
+========================================== */
+
+.material-alert {
+    padding: 14px 18px;
+    margin: 16px 0;
+
+    border-radius: 10px;
+    border: 1px solid transparent;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.success-alert {
+    background: #eaf6ed;
+    color: #24633d;
+    border-color: #c9e6d0;
+}
+
+.error-alert {
+    background: #fff0ee;
+    color: #a3322d;
+    border-color: #f0cbc6;
+}
+
+/* ==========================================
+   MODAL OVERLAY
+========================================== */
+
+.modal-overlay[hidden] {
+    display: none !important;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(35, 25, 17, 0.62);
+    backdrop-filter: blur(5px);
+
+    overflow-y: auto;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* ==========================================
+   MODAL CONTAINER
+========================================== */
+
+.material-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100vh - 40px);
+
+    overflow-y: auto;
+
+    background: var(--rm-white);
+    border-radius: 20px;
+
+    box-shadow: 0 24px 70px rgba(30, 20, 12, 0.28);
+
+    animation: modalAppear 0.25s ease;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==========================================
+   MODAL HEADER
+========================================== */
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 28px 30px 22px;
+    border-bottom: 1px solid var(--rm-border);
+}
+
+.modal-header h2 {
+    margin: 7px 0 8px;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--rm-cocoa);
+}
+
+.modal-header p {
+    margin: 0;
+    color: var(--rm-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #f6f2ed;
+    color: var(--rm-cocoa);
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.modal-close:hover {
+    background: #ece2d5;
+}
+
+/* ==========================================
+   MODAL BODY
+========================================== */
+
+.modal-body {
+    padding: 25px 30px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--rm-cocoa);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 14px;
+
+    border: 1px solid #ded6cb;
+    border-radius: 10px;
+
+    background: #fff;
+    color: var(--rm-text);
+
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--rm-gold);
+    box-shadow: 0 0 0 3px rgba(216, 166, 43, 0.14);
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: #aaa198;
+}
+
+.form-field textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-field select {
+    cursor: pointer;
+}
+
+.form-note {
+    margin: 22px 0 0;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--rm-muted);
+}
+
+/* ==========================================
+   MODAL FOOTER
+========================================== */
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+
+    padding: 20px 30px 25px;
+
+    border-top: 1px solid var(--rm-border);
+}
+
+.cancel-btn,
+.save-material-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 43px;
+    padding: 11px 22px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cancel-btn {
+    border: 1px solid #ded6cb;
+    background: #fff;
+    color: var(--rm-cocoa);
+}
+
+.cancel-btn:hover {
+    background: #f8f4ed;
+}
+
+.save-material-btn {
+    border: 1px solid var(--rm-cocoa);
+    background: var(--rm-cocoa);
+    color: #fff;
+}
+
+.save-material-btn:hover {
+    background: var(--rm-cocoa-light);
+    border-color: var(--rm-cocoa-light);
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.add-material-btn:focus-visible,
+.modal-close:focus-visible,
+.cancel-btn:focus-visible,
+.save-material-btn:focus-visible {
+    outline: 3px solid var(--rm-gold);
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 768px) {
+
+    .materials-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .materials-heading h1 {
+        font-size: 27px;
+    }
+
+    .add-material-btn {
+        width: 100%;
+    }
+
+    .modal-overlay {
+        padding: 12px;
+    }
+
+    .material-modal {
+        max-height: calc(100vh - 24px);
+        border-radius: 16px;
+    }
+
+    .modal-header {
+        padding: 22px 20px 18px;
+    }
+
+    .modal-header h2 {
+        font-size: 22px;
+    }
+
+    .modal-body {
+        padding: 22px 20px;
+    }
+
+    .modal-footer {
+        padding: 18px 20px 22px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .form-field.full-width {
+        grid-column: auto;
+    }
+
+    .modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .cancel-btn,
+    .save-material-btn {
+        width: 100%;
+    }
+
+    .materials-table th,
+    .materials-table td {
+        padding: 13px 14px;
+    }
+
+}

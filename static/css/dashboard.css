@@ -1,0 +1,638 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+/* ==============================
+   GLOBAL
+============================== */
+
+:root {
+    --cocoa: #55351f;
+    --cocoa-light: #855a2b;
+    --gold: #d8a62b;
+    --cream: #faf8f3;
+    --white: #ffffff;
+    --text: #392d23;
+    --muted: #8a7d6f;
+    --border: #ece5dc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+/* ==============================
+   TOP NAVIGATION
+============================== */
+
+.topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.topbar-inner {
+    max-width: 1440px;
+    margin: auto;
+    padding: 14px 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.brand img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.brand-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.brand-info strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    color: var(--cocoa);
+}
+
+.brand-info span {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+}
+
+/* Navigation links */
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nav-link {
+    padding: 11px 15px;
+    border-radius: 8px;
+    color: #76695d;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.nav-link:hover {
+    background: #f7f0e5;
+    color: var(--cocoa-light);
+}
+
+.nav-link.active {
+    background: #f3e8d6;
+    color: var(--cocoa-light);
+}
+
+/* User area */
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    background: #f1e5d0;
+    color: var(--cocoa-light);
+
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-details strong {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.user-details span {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid #e6d8c5;
+    color: var(--cocoa-light);
+
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #f8efe4;
+}
+
+/* ==============================
+   MAIN DASHBOARD
+============================== */
+
+.dashboard-container {
+    max-width: 1370px;
+    margin: 0 auto;
+    padding: 32px 35px 60px;
+}
+
+/* ==============================
+   WELCOME BANNER
+============================== */
+
+.welcome-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 225px;
+    padding: 38px 45px;
+
+    background: linear-gradient(
+        120deg,
+        #4a2d1c 0%,
+        #6b4527 65%,
+        #8a6033 100%
+    );
+
+    border-radius: 18px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Abstract background shapes */
+
+.banner-shape {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.shape-one {
+    width: 360px;
+    height: 360px;
+
+    right: -80px;
+    top: -190px;
+
+    border: 60px solid rgba(232, 186, 104, 0.12);
+}
+
+.shape-two {
+    width: 270px;
+    height: 270px;
+
+    right: 180px;
+    bottom: -230px;
+
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+}
+
+.eyebrow {
+    color: #e8c58b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.banner-content h1 {
+    font-family: 'Playfair Display', serif;
+    color: #ffffff;
+    font-size: clamp(28px, 3vw, 38px);
+    margin: 13px 0;
+}
+
+.banner-content p {
+    color: #e8d7c4;
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 450px;
+    margin-bottom: 0;
+}
+
+/* Cacao illustration */
+
+.cacao-art {
+    position: relative;
+    z-index: 1;
+
+    width: 210px;
+    flex-shrink: 0;
+
+    transform: rotate(-8deg);
+    opacity: 0.95;
+}
+
+.cacao-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ==============================
+   SECTION HEADING
+============================== */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 32px 0 18px;
+}
+
+.section-heading h2,
+.panel-heading h2 {
+    font-size: 19px;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.section-heading p,
+.panel-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* ==============================
+   SUMMARY CARDS
+============================== */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.summary-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 23px;
+    min-height: 150px;
+    transition: 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(74, 45, 28, 0.07);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.card-top > span:first-child {
+    font-size: 12px;
+    color: #796b5d;
+    font-weight: 600;
+}
+
+.card-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f7eedf;
+    color: #94672c;
+
+    border-radius: 10px;
+    font-size: 22px;
+}
+
+.summary-card h3 {
+    font-size: 30px;
+    color: var(--cocoa);
+    margin: 12px 0 7px;
+}
+
+.summary-card p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 0;
+}
+
+/* ==============================
+   CONTENT PANELS
+============================== */
+
+.content-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+
+    padding: 27px;
+    margin-top: 25px;
+}
+
+.panel-heading {
+    margin-bottom: 25px;
+}
+
+/* ==============================
+   PRODUCTION WORKFLOW
+============================== */
+
+.workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.workflow-item {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 145px;
+    padding: 18px 12px;
+
+    background: #f9f5ee;
+    border: 1px solid #efe5d7;
+    border-radius: 12px;
+
+    transition: 0.2s ease;
+}
+
+.workflow-item:hover {
+    background: #f4e9d8;
+    transform: translateY(-3px);
+}
+
+.step-number {
+    position: absolute;
+    top: 12px;
+    left: 13px;
+
+    color: #b6a187;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.workflow-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 50px;
+    height: 50px;
+
+    margin: 5px 0 14px;
+
+    border-radius: 50%;
+    background: #ecdfc8;
+
+    color: #90602b;
+    font-size: 26px;
+}
+
+.workflow-item h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #55402e;
+}
+
+/* ==============================
+   RECENT ACTIVITY
+============================== */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    padding: 35px 15px 45px;
+
+    border: 1px dashed #e7dbca;
+    border-radius: 12px;
+
+    background: #fdfbf8;
+}
+
+.empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f1e6d6;
+    color: #9a6e38;
+
+    border-radius: 50%;
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.empty-state p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 330px;
+    margin-bottom: 0;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.dashboard-footer {
+    text-align: center;
+    color: #a19486;
+    font-size: 11px;
+    padding: 0 20px 30px;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 1150px) {
+    .topbar-inner {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding-top: 8px;
+    }
+
+    .topbar-actions {
+        margin-left: auto;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workflow-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .topbar-inner {
+        padding: 12px 18px;
+    }
+
+    .brand img {
+        width: 43px;
+        height: 43px;
+    }
+
+    .brand-info strong {
+        font-size: 18px;
+    }
+
+    .user-details {
+        display: none;
+    }
+
+    .dashboard-container {
+        padding: 20px 15px 40px;
+    }
+
+    .welcome-banner {
+        padding: 30px 25px;
+        min-height: 220px;
+    }
+
+    .banner-content {
+        max-width: 100%;
+    }
+
+    .banner-content h1 {
+        font-size: 27px;
+    }
+
+    .banner-content p {
+        max-width: 260px;
+    }
+
+    .cacao-art {
+        position: absolute;
+        right: -55px;
+        bottom: -45px;
+        width: 160px;
+        opacity: 0.25;
+    }
+
+    .summary-grid {
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 16px;
+        min-height: 135px;
+    }
+
+    .summary-card h3 {
+        font-size: 25px;
+    }
+
+    .workflow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-panel {
+        padding: 18px;
+    }
+
+    .nav-link {
+        padding: 9px 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

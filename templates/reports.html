@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+{% set active_page = "reports" %}
+
+{% macro kg(value) -%}
+{{ "%.3f"|format(value or 0) }} kg
+{%- endmacro %}
+
+{% macro pct(value) -%}
+{% if value is none %}—{% else %}{{ "%.1f"|format(value) }}%{% endif %}
+{%- endmacro %}
+
+{% block title %}Reports | SaBroso{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/production.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="production-heading">
+    <div>
+        <span class="production-eyebrow">PRODUCTION REPORTS</span>
+        <h1>Reports</h1>
+        <p>Production, yield, and waste based on recorded data.</p>
+    </div>
+
+    <button type="button" class="production-primary report-print"
+            onclick="window.print()">
+        Print / Save as PDF
+    </button>
+</section>
+
+<!-- Printed header (only visible on paper / PDF) -->
+<div class="report-print-header">
+    <h1>SaBroso Production Report</h1>
+    <p>
+        Period: <strong>{{ start.strftime('%B %d, %Y') }}</strong> to
+        <strong>{{ end.strftime('%B %d, %Y') }}</strong>
+    </p>
+    <p>
+        Generated {{ generated_at.strftime('%B %d, %Y %I:%M %p') }}
+        {% if generated_by %}by {{ generated_by }}{% endif %}
+    </p>
+</div>
+
+<!-- DATE RANGE -->
+<form method="GET" action="{{ url_for('reports') }}" class="report-filter">
+    <div class="report-presets" role="group" aria-label="Quick date ranges">
+        {% for label, p_start, p_end in presets %}
+        <a href="{{ url_for('reports', start=p_start.isoformat(), end=p_end.isoformat()) }}"
+           class="report-preset{% if p_start == start and p_end == end %} is-active{% endif %}">
+            {{ label }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="report-dates">
+        <label class="production-field">
+            From
+            <input type="date" name="start" value="{{ start.isoformat() }}" required>
+        </label>
+        <label class="production-field">
+            To
+            <input type="date" name="end" value="{{ end.isoformat() }}" required>
+        </label>
+        <button type="submit" class="production-secondary">Apply</button>
+    </div>
+</form>
+
+<p class="report-period">
+    Showing <strong>{{ start.strftime('%b %d, %Y') }}</strong> –
+    <strong>{{ end.strftime('%b %d, %Y') }}</strong>
+</p>
+
+<!-- SUMMARY -->
+<section class="report-kpis">
+    <div class="production-stat">
+        <span>Cacao Received</span>
+        <strong>{{ "%.3f"|format(summary.received_kg) }} <small>kg</small></strong>
+        <p>{{ summary.deliveries }} received deliver{{ 'y' if summary.deliveries == 1 else 'ies' }}</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Cacao Used in Production</span>
+        <strong>{{ "%.3f"|format(summary.net_used_kg) }} <small>kg</small></strong>
+        <p>
+            Allocated {{ "%.3f"|format(summary.allocated_kg) }} kg
+            {% if summary.returned_kg %}· returned {{ "%.3f"|format(summary.returned_kg) }} kg{% endif %}
+        </p>
+    </div>
+
+    <div class="production-stat">
+        <span>Batches Completed</span>
+        <strong>{{ summary.batches_completed }}</strong>
+        <p>{{ summary.stage_records }} stage record{{ 's' if summary.stage_records != 1 }} entered</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Overall Yield</span>
+        <strong>{{ pct(summary.overall_yield) }}</strong>
+        <p>
+            {% if summary.batches_completed %}
+            {{ "%.3f"|format(summary.completed_packed_kg) }} kg packed from
+            {{ "%.3f"|format(summary.completed_initial_kg) }} kg raw
+            {% else %}
+            Packed output ÷ raw cacao of completed batches
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="production-stat">
+        <span>Recorded Waste</span>
+        <strong>{{ "%.3f"|format(summary.waste_kg) }} <small>kg</small></strong>
+        <p>{{ summary.waste_entries }} waste entr{{ 'y' if summary.waste_entries == 1 else 'ies' }}</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Finished Lots</span>
+        <strong>{{ summary.lots }}</strong>
+        <p><a href="{{ url_for('finished_lots') }}" class="report-link">Open Finished Lots →</a></p>
+    </div>
+</section>
+
+<!-- STAGE PERFORMANCE -->
+<section class="production-panel report-section">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Stage Performance</h2>
+            <p>
+                Totals of stage records processed in this period.
+                Yield = output ÷ input. Unaccounted = input − output − recorded waste.
+            </p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table report-table">
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Records</th>
+                    <th>Input</th>
+                    <th>Output</th>
+                    <th>Waste</th>
+                    <th>Unaccounted</th>
+                    <th>Yield</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stage in stages %}
+                <tr>
+                    <td><strong>{{ "%02d"|format(stage.stage_order) }} {{ stage.stage_name }}</strong></td>
+                    <td>{{ stage.records }}</td>
+                    <td>{{ kg(stage.input_kg) }}</td>
+                    <td>{{ kg(stage.output_kg) }}</td>
+                    <td>
+                        {{ kg(stage.waste_kg) }}
+                        {% if stage.waste_pct is not none %}
+                        <small class="report-sub">{{ pct(stage.waste_pct) }} of input</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if stage.records %}
+                            {{ kg(stage.unaccounted_kg) }}
+                            {% if stage.unaccounted_kg > 0 %}
+                            <small class="report-sub report-flag">⚠ review</small>
+                            {% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if stage.yield is none %}
+                            —
+                        {% else %}
+                        <div class="report-meter"
+                             title="{{ stage.stage_name }} yield: {{ pct(stage.yield) }}">
+                            <span class="report-meter-track">
+                                <span class="report-meter-fill"
+                                      style="width: {{ [stage.yield, 100]|min }}%"></span>
+                            </span>
+                            <b>{{ pct(stage.yield) }}</b>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="report-two-col">
+
+    <!-- WASTE BY TYPE -->
+    <section class="production-panel report-section">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Waste by Type</h2>
+                <p>Actual waste recorded in this period.</p>
+            </div>
+        </div>
+
+        <div class="production-table-wrap">
+            <table class="production-table report-table">
+                <thead>
+                    <tr>
+                        <th>Waste Type</th>
+                        <th>Stages</th>
+                        <th>Entries</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in waste_types %}
+                    <tr>
+                        <td><strong>{{ row.waste_type }}</strong></td>
+                        <td>{{ row.stages }}</td>
+                        <td>{{ row.entries }}</td>
+                        <td>
+                            <div class="report-meter"
+                                 title="{{ row.waste_type }}: {{ kg(row.kg) }} ({{ pct(row.share) }} of all waste)">
+                                <span class="report-meter-track">
+                                    <span class="report-meter-fill"
+                                          style="width: {{ row.bar }}%"></span>
+                                </span>
+                                <b>{{ kg(row.kg) }}</b>
+                            </div>
+                            <small class="report-sub">{{ pct(row.share) }} of all waste</small>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="production-empty">
+                            No waste recorded in this period.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- FINISHED LOTS BY PRODUCT -->
+    <section class="production-panel report-section">
+        <div class="production-panel-heading">
+            <div>
+                <h2>Finished Lots by Product</h2>
+                <p>Recorded (not cancelled) lots in this period.</p>
+            </div>
+        </div>
+
+        <div class="production-table-wrap">
+            <table class="production-table report-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Lots</th>
+                        <th>Quantity</th>
+                        <th>Packed Weight</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in lot_products %}
+                    <tr>
+                        <td><strong>{{ row.product_name }}</strong></td>
+                        <td>{{ row.lots }}</td>
+                        <td>{{ "%.3f"|format(row.quantity)|replace('.000', '') }} {{ row.unit }}</td>
+                        <td>{{ kg(row.packed_kg) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="production-empty">
+                            No finished lots in this period.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<!-- SORTING CYCLES -->
+<section class="production-panel report-section">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Sorting Cycles</h2>
+            <p>Cycles with a sorting date in this period. Yield uses completed batches only.</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table report-table">
+            <thead>
+                <tr>
+                    <th>Cycle</th>
+                    <th>Sorting Date</th>
+                    <th>Batches</th>
+                    <th>Completed</th>
+                    <th>Active</th>
+                    <th>Cancelled</th>
+                    <th>Packed Output</th>
+                    <th>Waste</th>
+                    <th>Yield</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cycle in cycles %}
+                <tr>
+                    <td><strong>{{ cycle.cycle_code }}</strong></td>
+                    <td>{{ cycle.sorting_date }}</td>
+                    <td>{{ cycle.total_batches }}</td>
+                    <td>{{ cycle.completed_batches }}</td>
+                    <td>{{ cycle.active_batches }}</td>
+                    <td>{{ cycle.cancelled_batches }}</td>
+                    <td>{{ kg(cycle.packed_kg) }}</td>
+                    <td>{{ kg(cycle.waste_kg) }}</td>
+                    <td>{{ pct(cycle.yield) }}</td>
+                    <td>
+                        <span class="production-status status-{{ cycle.status|lower }}">
+                            {{ cycle.status|replace('_', ' ')|title }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" class="production-empty">
+                        No sorting cycles in this period.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- RAW MATERIAL STOCK -->
+<section class="production-panel report-section">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Raw Material Stock</h2>
+            <p>Current balances (not limited to the selected period).</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table report-table">
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Received</th>
+                    <th>Used</th>
+                    <th>Returned</th>
+                    <th>Balance</th>
+                    <th>Minimum</th>
+                    <th>Stock Level</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materials %}
+                <tr>
+                    <td>
+                        <strong>{{ m.material_name }}</strong>
+                        <small class="report-sub">{{ m.material_code }}{% if m.status != 'ACTIVE' %} · inactive{% endif %}</small>
+                    </td>
+                    <td>{{ "%.3f"|format(m.received) }} {{ m.unit }}</td>
+                    <td>{{ "%.3f"|format(m.used) }} {{ m.unit }}</td>
+                    <td>{{ "%.3f"|format(m.returned) }} {{ m.unit }}</td>
+                    <td><strong>{{ "%.3f"|format(m.balance) }} {{ m.unit }}</strong></td>
+                    <td>{{ "%.3f"|format(m.minimum_stock) }} {{ m.unit }}</td>
+                    <td>
+                        {% if m.status != 'ACTIVE' %}
+                            <span class="production-status status-inactive-material">Inactive</span>
+                        {% elif m.low %}
+                            <span class="production-status status-low">⚠ Below minimum</span>
+                        {% else %}
+                            <span class="production-status status-ok">✓ OK</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="production-empty">No raw materials recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

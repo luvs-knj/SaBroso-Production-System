@@ -1,0 +1,16 @@
+# Secrets (database password, secret key) - never upload
+.env
+
+# Python virtual environment and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Database backups contain real data and password hashes
+backups/
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

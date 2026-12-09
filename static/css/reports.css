@@ -1,0 +1,282 @@
+
+/* =========================================
+   REPORTS PAGE (builds on production.css)
+   ========================================= */
+
+.report-filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #fff;
+    border: 1px solid #ece1d4;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+
+.report-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.report-preset {
+    padding: 8px 12px;
+    border: 1px solid #e2d3c0;
+    border-radius: 20px;
+    color: #62452f;
+    font-size: 12.5px;
+    font-weight: 650;
+    text-decoration: none;
+    background: #fff;
+}
+
+.report-preset:hover {
+    background: #f8f1e8;
+}
+
+.report-preset.is-active {
+    background: #62452f;
+    border-color: #62452f;
+    color: #fff;
+}
+
+.report-dates {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.report-dates .production-field {
+    min-width: 150px;
+}
+
+.report-dates .production-secondary {
+    height: 42px;
+}
+
+.report-period {
+    margin: 0 0 16px;
+    color: #8b7868;
+    font-size: 13px;
+}
+
+.report-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.report-link {
+    color: #81502d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.report-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.report-two-col .report-section {
+    margin-top: 0;
+}
+
+.report-sub {
+    display: block;
+    color: #8b7868;
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+
+.report-flag {
+    color: #8b5a10;
+    font-weight: 600;
+}
+
+/* Single-series bar: one hue, thin, rounded data end,
+   value always printed next to it (never color alone). */
+.report-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 140px;
+}
+
+.report-meter-track {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    background: #f1e9df;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.report-meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: #8a6142;
+    border-radius: 0 4px 4px 0;
+}
+
+.report-meter b {
+    font-weight: 700;
+    color: #38251a;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.status-ok {
+    background: #e7f4e5;
+    color: #3c7443;
+}
+
+.status-low {
+    background: #fdf0dc;
+    color: #8b5a10;
+}
+
+.status-inactive-material {
+    background: #f1ece6;
+    color: #7a6553;
+}
+
+.report-print-header {
+    display: none;
+}
+
+@media (max-width: 1000px) {
+    .report-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .report-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .report-kpis {
+        gap: 10px;
+    }
+
+    .report-kpis .production-stat {
+        padding: 14px;
+    }
+
+    .report-kpis .production-stat strong {
+        font-size: 21px;
+    }
+
+    .report-filter {
+        padding: 12px;
+    }
+
+    .report-dates {
+        width: 100%;
+    }
+
+    .report-dates .production-field {
+        flex: 1 1 130px;
+        min-width: 0;
+    }
+
+    .report-dates .production-secondary {
+        width: 100%;
+    }
+
+    .report-print {
+        width: 100%;
+    }
+
+    table.rt td .report-meter {
+        min-width: 150px;
+    }
+}
+
+/* ---------- Print / Save as PDF ---------- */
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .topbar,
+    .dashboard-footer,
+    .report-filter,
+    .report-print,
+    .production-heading,
+    .guide-overlay,
+    .report-link {
+        display: none !important;
+    }
+
+    .dashboard-container {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .report-print-header {
+        display: block;
+        border-bottom: 2px solid #38251a;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+    }
+
+    .report-print-header h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+    }
+
+    .report-print-header p {
+        margin: 2px 0;
+        font-size: 11px;
+    }
+
+    .report-period {
+        display: none;
+    }
+
+    .report-kpis {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+    }
+
+    .production-stat,
+    .production-panel {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .report-two-col {
+        grid-template-columns: 1fr !important;
+    }
+
+    .production-table-wrap {
+        overflow: visible !important;
+    }
+
+    .production-table {
+        font-size: 10.5px;
+    }
+
+    /* Keep bars visible on paper. */
+    .report-meter-track,
+    .report-meter-fill,
+    .production-status {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

@@ -1,0 +1,341 @@
+
+{% extends "base.html" %}
+
+{% set active_page = "dashboard" %}
+
+{% block title %}
+Dashboard | SaBroso
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ========================================
+     WELCOME BANNER
+========================================= -->
+
+<section class="welcome-banner">
+
+    <div class="banner-shape shape-one"></div>
+    <div class="banner-shape shape-two"></div>
+
+    <div class="banner-content">
+
+        <span class="eyebrow">
+            SABROSO PRODUCTION SYSTEM
+        </span>
+
+        <h1>Production Overview</h1>
+
+        <p>
+            Monitor cacao processing, manage production
+            batches, and track finished products.
+        </p>
+
+    </div>
+
+    <!-- Decorative cacao illustration -->
+    <div class="cacao-art" aria-hidden="true">
+
+        <svg viewBox="0 0 230 230"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <ellipse
+                cx="118"
+                cy="130"
+                rx="55"
+                ry="80"
+                fill="#C99243"
+                transform="rotate(25 118 130)"
+            />
+
+            <path
+                d="M118 50 Q85 125 118 210"
+                fill="none"
+                stroke="#F4D58B"
+                stroke-width="4"
+            />
+
+            <path
+                d="M118 50 Q155 125 118 210"
+                fill="none"
+                stroke="#F4D58B"
+                stroke-width="4"
+            />
+
+            <path
+                d="M118 50 Q55 125 118 210"
+                fill="none"
+                stroke="#E6B568"
+                stroke-width="3"
+            />
+
+            <path
+                d="M118 50 Q180 125 118 210"
+                fill="none"
+                stroke="#E6B568"
+                stroke-width="3"
+            />
+
+            <path
+                d="M118 51 Q155 8 207 37
+                   Q173 68 118 51"
+                fill="#8DA35E"
+            />
+
+            <path
+                d="M118 51 Q70 12 35 42
+                   Q73 72 118 51"
+                fill="#A8B879"
+            />
+
+        </svg>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     DASHBOARD SUMMARY HEADING
+========================================= -->
+
+<section class="section-heading">
+
+    <div>
+        <h2>Dashboard Summary</h2>
+
+        <p>
+            Overview of your production operations
+        </p>
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     SUMMARY CARDS
+========================================= -->
+
+<section class="summary-grid">
+
+    <!-- RAW CACAO STOCK -->
+    <article class="summary-card">
+
+        <div class="card-top">
+            <span>Raw Cacao Stock</span>
+            <span class="card-icon">◈</span>
+        </div>
+
+        <h3>
+            {% if stats.raw_cacao_stock is not none %}
+
+                {{ "%.3f"|format(stats.raw_cacao_stock) }}
+                <small>kg</small>
+
+            {% else %}
+
+                —
+
+            {% endif %}
+        </h3>
+
+        <p>
+            Available raw material inventory
+        </p>
+
+    </article>
+
+
+    <!-- ACTIVE SORTING CYCLES -->
+    <article class="summary-card">
+
+        <div class="card-top">
+            <span>Active Cycles</span>
+            <span class="card-icon">↻</span>
+        </div>
+
+        <h3>
+            {{ stats.active_cycles }}
+        </h3>
+
+        <p>
+            Ongoing production cycles
+        </p>
+
+    </article>
+
+
+    <!-- PRODUCTION BATCHES -->
+    <article class="summary-card">
+
+        <div class="card-top">
+            <span>Production Batches</span>
+            <span class="card-icon">▤</span>
+        </div>
+
+        <h3>
+            {{ stats.production_batches }}
+        </h3>
+
+        <p>
+            Total recorded batches, excluding cancelled
+        </p>
+
+    </article>
+
+
+    <!-- FINISHED LOTS -->
+    <article class="summary-card">
+
+        <div class="card-top">
+            <span>Finished Lots</span>
+            <span class="card-icon">▣</span>
+        </div>
+
+        <h3>
+            {{ stats.finished_lots }}
+        </h3>
+
+        <p>
+            Completed production lots
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- ========================================
+     PRODUCTION WORKFLOW
+========================================= -->
+
+<section class="content-panel">
+
+    <div class="panel-heading">
+
+        <div>
+            <h2>Production Workflow</h2>
+
+            <p>
+                SaBroso's six processing stages
+            </p>
+        </div>
+
+    </div>
+
+    <div class="workflow-grid">
+
+        <!-- SORTING -->
+        <div class="workflow-item">
+
+            <span class="step-number">01</span>
+
+            <span class="workflow-icon">◈</span>
+
+            <h3>Sorting</h3>
+
+        </div>
+
+
+        <!-- ROASTING -->
+        <div class="workflow-item">
+
+            <span class="step-number">02</span>
+
+            <span class="workflow-icon">♨</span>
+
+            <h3>Roasting</h3>
+
+        </div>
+
+
+        <!-- PEELING -->
+        <div class="workflow-item">
+
+            <span class="step-number">03</span>
+
+            <span class="workflow-icon">❧</span>
+
+            <h3>Peeling</h3>
+
+        </div>
+
+
+        <!-- GRINDING -->
+        <div class="workflow-item">
+
+            <span class="step-number">04</span>
+
+            <span class="workflow-icon">⚙</span>
+
+            <h3>Grinding</h3>
+
+        </div>
+
+
+        <!-- MOLDING -->
+        <div class="workflow-item">
+
+            <span class="step-number">05</span>
+
+            <span class="workflow-icon">▦</span>
+
+            <h3>Molding</h3>
+
+        </div>
+
+
+        <!-- PACKING -->
+        <div class="workflow-item">
+
+            <span class="step-number">06</span>
+
+            <span class="workflow-icon">▣</span>
+
+            <h3>Packing</h3>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     RECENT PRODUCTION ACTIVITY
+========================================= -->
+
+<section class="content-panel activity-panel">
+
+    <div class="panel-heading">
+
+        <div>
+            <h2>Recent Production Activity</h2>
+
+            <p>
+                Latest updates from production records
+            </p>
+        </div>
+
+    </div>
+
+    <div class="empty-state">
+
+        <div class="empty-icon">▤</div>
+
+        <h3>
+            Production activity not yet connected
+        </h3>
+
+        <p>
+            Recent production records will appear here
+            once the activity section is connected
+            to the database.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

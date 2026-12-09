@@ -1,0 +1,447 @@
+
+{% extends "base.html" %}
+{% from "partials/stage_scenes.html" import scene %}
+{% set active_page = "finished_lots" %}
+
+{% block title %}Finished Lots | SaBroso{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/production.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/finished_lots.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="production-heading">
+    <div>
+        <span class="production-eyebrow">FINISHED PRODUCTS</span>
+        <h1>Finished Lots</h1>
+        <p>Group packed batches into product lots and trace each lot back to its batches.</p>
+    </div>
+
+    {% if can_manage %}
+    <button type="button" class="production-primary" id="openLotModal"
+            {% if not ready_batches or not active_products %}disabled{% endif %}
+            title="{% if not active_products %}Add a product first{% elif not ready_batches %}No packed batches are waiting for a lot{% endif %}">
+        + New Finished Lot
+    </button>
+    {% endif %}
+</section>
+
+{% set messages = {
+    "lot_created": "Finished lot recorded.",
+    "lot_cancelled": "Finished lot cancelled. Its batches are available again.",
+    "product_added": "Product added.",
+    "product_updated": "Product status updated."
+} %}
+
+{% if message in messages %}
+<div class="production-success" role="status">{{ messages[message] }}</div>
+{% endif %}
+
+{% if error %}
+<div class="production-error" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if can_manage and not active_products %}
+<div class="lot-setup-hint">
+    <strong>First step:</strong> add the product you make (for example
+    “Tablea”) in the <a href="#productsPanel">Products</a> section below.
+    Then you can record finished lots.
+</div>
+{% endif %}
+
+<section class="production-stats">
+    <div class="production-stat">
+        <span>Packed Batches Ready</span>
+        <strong>{{ stats.ready_count }}</strong>
+        <p>Finished Packing, not yet in a lot</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Ready Packed Weight</span>
+        <strong>{{ "%.3f"|format(stats.ready_kg) }} <small>kg</small></strong>
+        <p>Waiting to be grouped into lots</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Finished Lots</span>
+        <strong>{{ stats.lot_count }}</strong>
+        <p>Recorded (not cancelled)</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Packed Weight in Lots</span>
+        <strong>{{ "%.3f"|format(stats.lot_packed_kg) }} <small>kg</small></strong>
+        <p>From batches in recorded lots</p>
+    </div>
+</section>
+
+<!-- READY BATCHES -->
+<section class="production-panel">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Packed Batches Ready for a Lot</h2>
+            <p>Batches that completed all six stages and are not yet in a lot.</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Batch Code</th>
+                    <th>Sorting Cycle</th>
+                    <th>Initial Weight</th>
+                    <th>Packed Output</th>
+                    <th>Yield</th>
+                    <th>Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in ready_batches %}
+                <tr>
+                    <td><strong>{{ batch.batch_code }}</strong></td>
+                    <td>{{ batch.cycle_code }}</td>
+                    <td>{{ "%.3f"|format(batch.initial_weight_kg) }} kg</td>
+                    <td>{{ "%.3f"|format(batch.packed_kg or 0) }} kg</td>
+                    <td>
+                        {% if batch.initial_weight_kg %}
+                        {{ "%.1f"|format((batch.packed_kg or 0) / batch.initial_weight_kg * 100) }}%
+                        {% endif %}
+                    </td>
+                    <td>{{ batch.completed_at.strftime('%Y-%m-%d') if batch.completed_at else '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="production-empty">
+                        <div class="lot-empty">
+                            {{ scene("PACKING", size="sm") }}
+                            <span>
+                                No packed batches waiting. Batches appear here
+                                after they complete the Packing stage.
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- FINISHED LOTS -->
+<section class="production-panel">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Finished Lots</h2>
+            <p>Recorded product lots and the batches they came from.</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Lot Code</th>
+                    <th>Product</th>
+                    <th>Production Date</th>
+                    <th>Quantity</th>
+                    <th>Batches</th>
+                    <th>Packed Weight</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lot in lots %}
+                <tr class="lot-row{% if lot.status == 'CANCELLED' %} is-cancelled-lot{% endif %}"
+                    {% if lot.status == 'CANCELLED' %}hidden{% endif %}>
+                    <td><strong>{{ lot.lot_code }}</strong></td>
+                    <td>{{ lot.product_name }}</td>
+                    <td>{{ lot.production_date }}</td>
+                    <td>{{ "%.3f"|format(lot.quantity_produced)|replace('.000', '') }} {{ lot.unit }}</td>
+                    <td>{{ lot.batch_count }}</td>
+                    <td>{{ "%.3f"|format(lot.packed_kg) }} kg</td>
+                    <td>
+                        <span class="production-status status-{{ lot.status|lower }}">
+                            {{ lot.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <button type="button" class="production-secondary view-lot"
+                                data-id="{{ lot.lot_id }}">
+                            View
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="production-empty">
+                        No finished lots recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% set cancelled_lots = lots|selectattr('status', 'equalto', 'CANCELLED')|list|length %}
+                {% if lots and cancelled_lots == lots|length %}
+                <tr class="lot-all-cancelled">
+                    <td colspan="8" class="production-empty">
+                        No active finished lots.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if cancelled_lots %}
+    <div class="list-more">
+        <span>{{ cancelled_lots }} cancelled lot{{ 's' if cancelled_lots != 1 }} hidden</span>
+        <button type="button" class="production-secondary" id="toggleCancelledLots">
+            Show cancelled
+        </button>
+    </div>
+    {% endif %}
+</section>
+
+<!-- PRODUCTS -->
+<section class="production-panel" id="productsPanel">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Products</h2>
+            <p>The finished products your lots are recorded as.</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Product Code</th>
+                    <th>Product Name</th>
+                    <th>Unit</th>
+                    <th>Status</th>
+                    {% if can_manage %}<th>Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td><strong>{{ product.product_code }}</strong></td>
+                    <td>
+                        {{ product.product_name }}
+                        {% if product.description %}
+                        <small class="lot-muted">{{ product.description }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ product.unit }}</td>
+                    <td>
+                        <span class="production-status status-{{ product.status|lower }}">
+                            {{ product.status|title }}
+                        </span>
+                    </td>
+                    {% if can_manage %}
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('toggle_product', product_id=product.product_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="production-secondary">
+                                {{ 'Deactivate' if product.status == 'ACTIVE' else 'Activate' }}
+                            </button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{{ 5 if can_manage else 4 }}" class="production-empty">
+                        No products yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if can_manage %}
+    <form method="POST" action="{{ url_for('create_product') }}" class="product-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label class="production-field">
+            Product Name *
+            <input type="text" name="product_name" maxlength="150" required
+                   placeholder="e.g. Tablea">
+        </label>
+
+        <label class="production-field">
+            Unit *
+            <select name="unit" required>
+                {% for unit in units %}
+                <option value="{{ unit }}">{{ unit }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="production-field product-form-wide">
+            Description
+            <input type="text" name="description" maxlength="2000"
+                   placeholder="Optional, e.g. 25 g tablea discs">
+        </label>
+
+        <button type="submit" class="production-primary">Add Product</button>
+    </form>
+    {% endif %}
+</section>
+
+<!-- NEW LOT DIALOG -->
+{% if can_manage and ready_batches and active_products %}
+<div class="production-overlay" id="lotModal" hidden>
+    <div class="production-dialog lot-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="lotModalTitle">
+
+        <div class="production-dialog-header">
+            <div>
+                <span class="production-eyebrow">NEW FINISHED LOT</span>
+                <h2 id="lotModalTitle">Record Finished Lot</h2>
+            </div>
+            <button type="button" class="production-close"
+                    data-close-production aria-label="Close">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_lot') }}" id="lotForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="production-dialog-body">
+
+                <div class="lot-form-grid">
+                    <label class="production-field">
+                        Product *
+                        <select name="product_id" id="lotProduct" required>
+                            {% for product in active_products %}
+                            <option value="{{ product.product_id }}"
+                                    data-unit="{{ product.unit }}">
+                                {{ product.product_name }} ({{ product.unit }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label class="production-field">
+                        Production Date *
+                        <input type="date" name="production_date"
+                               value="{{ today }}" max="{{ today }}" required>
+                    </label>
+                </div>
+
+                <div class="lot-batch-picker">
+                    <div class="lot-batch-picker-head">
+                        <strong>Packed batches *</strong>
+                        <label class="lot-select-all">
+                            <input type="checkbox" id="lotSelectAll"> Select all
+                        </label>
+                    </div>
+
+                    <div class="lot-batch-list">
+                        {% for batch in ready_batches %}
+                        <label class="lot-batch-option">
+                            <input type="checkbox" name="batch_ids"
+                                   value="{{ batch.batch_id }}"
+                                   data-kg="{{ '%.3f'|format(batch.packed_kg or 0) }}">
+                            <span>
+                                <strong>{{ batch.batch_code }}</strong>
+                                <small>{{ batch.cycle_code }}</small>
+                            </span>
+                            <em>{{ "%.3f"|format(batch.packed_kg or 0) }} kg</em>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="production-calculation">
+                    <span>Selected batches</span>
+                    <strong id="lotSelectedCount">0</strong>
+                    <span>Total packed weight</span>
+                    <strong id="lotSelectedKg">0.000 kg</strong>
+                </div>
+
+                <label class="production-field">
+                    Quantity Produced * <span id="lotUnitLabel"></span>
+                    <input type="number" name="quantity_produced" id="lotQuantity"
+                           min="0.001" step="0.001" required
+                           placeholder="Actual finished quantity counted">
+                </label>
+
+                <label class="production-field">
+                    Notes
+                    <textarea name="notes" rows="2"
+                              placeholder="Optional, e.g. storage location"></textarea>
+                </label>
+
+                <p class="production-hint">
+                    Enter the actual quantity you counted. For products measured
+                    in kg it starts at the total packed weight.
+                </p>
+            </div>
+
+            <div class="production-dialog-footer">
+                <button type="button" class="production-secondary"
+                        data-close-production>Cancel</button>
+                <button type="submit" class="production-primary" id="lotSubmit" disabled>
+                    Record Lot
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- VIEW LOT DIALOG -->
+<div class="production-overlay" id="viewLotModal" hidden>
+    <div class="production-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="viewLotTitle">
+
+        <div class="production-dialog-header">
+            <div>
+                <span class="production-eyebrow">FINISHED LOT</span>
+                <h2 id="viewLotTitle">Lot</h2>
+            </div>
+            <button type="button" class="production-close"
+                    data-close-production aria-label="Close">&times;</button>
+        </div>
+
+        <div class="production-dialog-body" id="viewLotBody"></div>
+
+        {% if can_manage %}
+        <form method="POST" id="cancelLotForm" class="lot-cancel-form" hidden
+              data-action-template="{{ url_for('cancel_lot', lot_id=0) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="production-field">
+                Reason for cancelling *
+                <input type="text" name="reason" maxlength="255" required
+                       placeholder="e.g. wrong product selected">
+            </label>
+            <button type="submit" class="production-primary correction-danger">
+                Cancel Lot
+            </button>
+        </form>
+        {% endif %}
+
+        <div class="production-dialog-footer">
+            <button type="button" class="production-secondary"
+                    data-close-production>Close</button>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="lotData">
+    {{ lots|tojson }}
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/finished_lots.js') }}"></script>
+{% endblock %}

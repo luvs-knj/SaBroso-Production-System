@@ -1,0 +1,534 @@
+
+{% extends "base.html" %}
+{% from "partials/stage_scenes.html" import scene %}
+{% set active_page = "production" %}
+
+{% block title %}Production | SaBroso{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/production.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="production-heading">
+    <div>
+        <span class="production-eyebrow">PRODUCTION MANAGEMENT</span>
+        <h1>Production Cycles</h1>
+        <p>Create sorting cycles, generate batches, and allocate cacao.</p>
+    </div>
+
+    {% if can_manage %}
+    <button type="button" class="production-primary"
+            id="openCycleModal">
+        + New Sorting Cycle
+    </button>
+    {% endif %}
+</section>
+
+{% if message == "created" %}
+<div class="production-success" role="status">
+    Sorting cycle created. Batches generated and cacao allocated.
+</div>
+{% elif message == "cycle_cancelled" %}
+<div class="production-success" role="status">
+    Sorting cycle cancelled. Its cacao was returned to stock.
+</div>
+{% endif %}
+
+{% if error %}
+<div class="production-error" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+<section class="production-stats">
+    <div class="production-stat">
+        <span>Available Cacao</span>
+        <strong>{{ "%.3f"|format(total_available) }} <small>kg</small></strong>
+        <p>Received inventory not yet consumed</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Total Sorting Cycles</span>
+        <strong>{{ cycles|length }}</strong>
+        <p>All recorded production cycles</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Batch Weight</span>
+        <strong>15.000 <small>kg</small></strong>
+        <p>Initial cacao per batch</p>
+    </div>
+
+    <div class="production-stat">
+        <span>Maximum Cycle Capacity</span>
+        <strong>360.000 <small>kg</small></strong>
+        <p>24 batches per full cycle</p>
+    </div>
+</section>
+
+<section class="production-panel">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Sorting Cycles</h2>
+            <p>View generated batches and planned production.</p>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Cycle Code</th>
+                    <th>Sorting Date</th>
+                    <th>Batches</th>
+                    <th>Planned Weight</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for cycle in cycles %}
+                <tr class="cycle-row{% if cycle.status == 'CANCELLED' %} is-cancelled-cycle{% endif %}"
+                    {% if cycle.status == 'CANCELLED' %}hidden{% endif %}>
+                    <td><strong>{{ cycle.cycle_code }}</strong></td>
+                    <td>{{ cycle.sorting_date or "Not set" }}</td>
+                    <td>
+                        {{ cycle.created_batches }}
+                        {% set cycle_waiting = cycle.batches
+                               |selectattr('is_waiting')|list|length %}
+                        {% if cycle_waiting %}
+                        <small class="cycle-waiting">
+                            {{ cycle_waiting }} waiting
+                        </small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ "%.3f"|format(cycle.planned_weight_kg) }} kg
+                    </td>
+                    <td>
+                        <span class="production-status
+                            status-{{ cycle.status|lower }}">
+                            {{ cycle.status|replace('_', ' ')|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="cycle-actions">
+                            <button type="button"
+                                    class="production-secondary view-cycle"
+                                    data-id="{{ cycle.cycle_id }}">
+                                View Batches
+                            </button>
+
+                            {# A cycle can be cancelled only while none
+                               of its batches has been processed. #}
+                            {% if can_manage
+                                  and cycle.status != 'CANCELLED'
+                                  and cycle.batches
+                                  and cycle.batches
+                                      |rejectattr('status', 'in', ['PENDING', 'CANCELLED'])
+                                      |list|length == 0 %}
+                            <button type="button"
+                                    class="production-secondary cancel-cycle"
+                                    data-id="{{ cycle.cycle_id }}"
+                                    data-code="{{ cycle.cycle_code }}"
+                                    data-weight="{{ '%.3f'|format(
+                                        cycle.batches
+                                        |selectattr('status', 'equalto', 'PENDING')
+                                        |sum(attribute='initial_weight_kg')) }}">
+                                Cancel Cycle
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="production-empty">
+                        No production cycles recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% set cancelled_cycles = cycles
+                       |selectattr('status', 'equalto', 'CANCELLED')|list|length %}
+                {% if cycles and cancelled_cycles == cycles|length %}
+                <tr class="cycle-all-cancelled">
+                    <td colspan="6" class="production-empty">
+                        No active sorting cycles. Create a new one to start production.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if cancelled_cycles %}
+    <div class="list-more">
+        <span>
+            {{ cancelled_cycles }} cancelled
+            cycle{{ 's' if cancelled_cycles != 1 }} hidden
+        </span>
+        <button type="button" class="production-secondary"
+                id="toggleCancelledCycles"
+                data-count="{{ cancelled_cycles }}">
+            Show cancelled
+        </button>
+    </div>
+    {% endif %}
+</section>
+
+<section class="production-panel" id="productionBatches">
+    <div class="production-panel-heading batch-list-heading">
+        <div>
+            <h2>Production Batches</h2>
+            <p>Open a batch to record its stage processing and waste.</p>
+            {% if waiting_count %}
+            <p class="batch-waiting-note">
+                {{ waiting_count }} more
+                batch{{ 'es' if waiting_count != 1 }} waiting.
+                Each opens automatically when the batch before it
+                finishes Sorting.
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="batch-list-tools">
+            <input type="search"
+                   id="batchSearch"
+                   class="batch-search"
+                   placeholder="Search batch or cycle code"
+                   aria-label="Search batches">
+
+            <div class="batch-filters" role="group"
+                 aria-label="Filter batches by status">
+                {# "Active" (pending + in progress) is shown by default so
+                   finished and cancelled batches don't fill the list. #}
+                {% for value, label, count in [
+                    ('ACTIVE', 'Active',
+                        batches|selectattr('status', 'in', ['PENDING', 'IN_PROGRESS'])|list|length),
+                    ('COMPLETED', 'Completed',
+                        batches|selectattr('status', 'equalto', 'COMPLETED')|list|length),
+                    ('CANCELLED', 'Cancelled',
+                        batches|selectattr('status', 'equalto', 'CANCELLED')|list|length),
+                    ('ALL', 'All', batches|length)
+                ] %}
+                <button type="button"
+                        class="batch-filter{% if value == 'ACTIVE' %} is-active{% endif %}"
+                        data-status="{{ value }}">
+                    {{ label }}
+                    <span>{{ count }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="production-table-wrap">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Batch Code</th>
+                    <th>Sorting Cycle</th>
+                    <th>Initial Weight</th>
+                    <th>Current Weight</th>
+                    <th>Total Waste</th>
+                    <th>Current Stage</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for batch in batches %}
+                {% set done = batch.completed_stages|int %}
+                <tr class="batch-row"
+                    data-status="{{ batch.status }}"
+                    data-search="{{ (batch.batch_code ~ ' ' ~ batch.cycle_code)|lower }}">
+                    <td><strong>{{ batch.batch_code }}</strong></td>
+                    <td>{{ batch.cycle_code }}</td>
+                    <td>{{ "%.3f"|format(batch.initial_weight_kg) }} kg</td>
+                    <td>{{ "%.3f"|format(batch.current_weight_kg) }} kg</td>
+                    <td>{{ "%.3f"|format(batch.total_waste_kg) }} kg</td>
+                    <td>
+                        <div class="batch-stage-cell">
+                            <span>
+                                {% if batch.status == 'COMPLETED' %}
+                                    Finished
+                                {% else %}
+                                    {{ batch.current_stage|title }}
+                                {% endif %}
+                            </span>
+                            <div class="batch-mini-progress"
+                                 title="{{ done }} of 6 stages completed">
+                                {% for i in range(6) %}
+                                <i class="{% if i < done %}is-done{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <small>{{ done }}/6 stages</small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="production-status
+                            status-{{ batch.status|lower }}">
+                            {{ batch.status|replace('_', ' ')|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('batch_stage', batch_id=batch.batch_id) }}"
+                           class="production-secondary batch-action">
+                            {% if can_manage and batch.status in ['PENDING', 'IN_PROGRESS'] %}
+                                Process
+                            {% else %}
+                                View
+                            {% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="production-empty">
+                        No production batches yet. Create a sorting
+                        cycle to generate batches.
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if batches %}
+                <tr id="batchNoMatch" hidden>
+                    <td colspan="8" class="production-empty">
+                        No batches match the current filter.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="list-more" id="batchMoreBar" hidden>
+        <span id="batchShowing"></span>
+        <button type="button" class="production-secondary" id="batchShowMore">
+            Show more
+        </button>
+    </div>
+</section>
+
+<section class="production-panel">
+    <div class="production-panel-heading">
+        <div>
+            <h2>Production Stages</h2>
+            <p>Processing sequence for SaBroso chocolate production.</p>
+        </div>
+    </div>
+
+    <div class="process-line">
+        <div class="production-stages">
+            {% for code, symbol, text in [
+                ('SORTING',  '01', 'Remove stones and defective beans.'),
+                ('ROASTING', '02', 'Roast beans to develop flavor.'),
+                ('PEELING',  '03', 'Crack beans and remove husks.'),
+                ('GRINDING', '04', 'Grind nibs into tablea paste.'),
+                ('MOLDING',  '05', 'Pour paste into molds.'),
+                ('PACKING',  '06', 'Pack the finished tablea.')
+            ] %}
+            {% set here = batches
+                   |selectattr('current_stage', 'equalto', code)
+                   |selectattr('status', 'in', ['PENDING', 'IN_PROGRESS'])
+                   |list|length %}
+            <div class="production-stage">
+                {{ scene(code, size="sm") }}
+                <span>{{ symbol }}</span>
+                <strong>{{ code|title }}</strong>
+                <p>{{ text }}</p>
+                <small class="stage-count{% if not here %} is-empty{% endif %}">
+                    {{ here }} batch{{ 'es' if here != 1 }} here
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="conveyor" aria-hidden="true"></div>
+    </div>
+
+    <p class="production-stage-note">
+        Each batch must complete these stages in order. Record
+        processing and waste from the Production Batches table.
+    </p>
+</section>
+
+{% if can_manage %}
+<div class="production-overlay" id="cycleModal" hidden>
+    <div class="production-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cycleModalTitle">
+
+        <div class="production-dialog-header">
+            <div>
+                <span class="production-eyebrow">NEW PRODUCTION</span>
+                <h2 id="cycleModalTitle">Create Sorting Cycle</h2>
+            </div>
+
+            <button type="button" class="production-close"
+                    data-close-production aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_cycle') }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="production-dialog-body">
+
+                <label class="production-field">
+                    Sorting Date *
+                    <input type="date" name="sorting_date"
+                           value="{{ today }}" required>
+                </label>
+
+                <label class="production-field">
+                    Number of Batches *
+                    <input type="number" name="total_batches"
+                           id="batchCount"
+                           min="1" max="24" value="24" required>
+                </label>
+
+                <div class="production-calculation">
+                    <span>Required Cacao</span>
+                    <strong id="requiredWeight">360.000 kg</strong>
+
+                    <span>Available Inventory</span>
+                    <strong id="availableWeight">
+                        {{ "%.3f"|format(total_available) }} kg
+                    </strong>
+                </div>
+
+                <label class="production-field">
+                    Notes
+                    <textarea name="notes" rows="3"
+                              placeholder="Optional production notes"></textarea>
+                </label>
+
+                <p class="production-hint">
+                    Each batch requires 15 kg. Creating the cycle
+                    allocates cacao immediately from received inventory.
+                    Batch 1 opens right away; each next batch opens
+                    automatically when the one before it finishes Sorting.
+                </p>
+            </div>
+
+            <div class="production-dialog-footer">
+                <button type="button" class="production-secondary"
+                        data-close-production>Cancel</button>
+
+                <button type="submit" class="production-primary"
+                        id="submitCycle">
+                    Create Cycle
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if can_manage %}
+<div class="production-overlay" id="cancelCycleModal" hidden>
+    <div class="production-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cancelCycleTitle">
+
+        <div class="production-dialog-header">
+            <div>
+                <span class="production-eyebrow">CORRECTION</span>
+                <h2 id="cancelCycleTitle">Cancel Sorting Cycle</h2>
+            </div>
+
+            <button type="button" class="production-close"
+                    data-close-production aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <form method="POST" id="cancelCycleForm"
+              data-action-template="{{ url_for('cancel_cycle', cycle_id=0) }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="production-dialog-body">
+                <p class="production-hint">
+                    All pending batches of
+                    <strong id="cancelCycleCode"></strong>
+                    will be cancelled and
+                    <strong id="cancelCycleWeight"></strong>
+                    of cacao returned to stock.
+                    This cannot be reversed.
+                </p>
+
+                <label class="production-field">
+                    Reason *
+                    <input type="text" name="reason"
+                           maxlength="255" required
+                           placeholder="e.g. wrong number of batches">
+                </label>
+            </div>
+
+            <div class="production-dialog-footer">
+                <button type="button" class="production-secondary"
+                        data-close-production>Keep Cycle</button>
+
+                <button type="submit"
+                        class="production-primary correction-danger">
+                    Cancel Cycle
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="production-overlay" id="viewCycleModal" hidden>
+    <div class="production-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="viewCycleTitle">
+
+        <div class="production-dialog-header">
+            <h2 id="viewCycleTitle">Cycle Batches</h2>
+
+            <button type="button" class="production-close"
+                    data-close-production aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <div class="production-dialog-body" id="cycleDetails"></div>
+
+        <div class="production-dialog-footer">
+            <button type="button" class="production-secondary"
+                    data-close-production>Close</button>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="productionCycleData">
+    {{ cycles|tojson }}
+</script>
+
+<script type="application/json" id="productionSettings">
+    {{ {
+        "available": total_available|string,
+        "weight": "15.000",
+        "batchUrl": url_for('batch_stage', batch_id=0)
+    }|tojson }}
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/production.js') }}"></script>
+{% endblock %}

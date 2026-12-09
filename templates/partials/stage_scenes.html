@@ -1,0 +1,152 @@
+{#
+    Animated production stage scenes.
+
+    Usage:
+        {% from "partials/stage_scenes.html" import scene %}
+        {{ scene("ROASTING") }}
+        {{ scene("PACKING", size="lg") }}
+
+    Styles and animations: static/css/stage_animation.css
+#}
+
+{% macro bean(x, y, rot=0, cls="") -%}
+<g class="scene-bean {{ cls }}" transform="translate({{ x }} {{ y }}) rotate({{ rot }})">
+    <ellipse rx="6" ry="4" class="bean-body"/>
+    <path d="M-4.5 0 Q0 -1.6 4.5 0" class="bean-line"/>
+</g>
+{%- endmacro %}
+
+
+{% macro scene(code, size="md") -%}
+<div class="stage-scene stage-scene-{{ size }} scene-{{ code|lower }}"
+     role="img"
+     aria-label="{{ code|title }} animation">
+
+<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"
+     focusable="false" aria-hidden="true">
+
+{% if code == "SORTING" %}
+    {# Beans fall into the sorting tray; a defective bean is flicked out. #}
+    <g class="sort-fall fall-1">{{ bean(42, 6, 20) }}</g>
+    <g class="sort-fall fall-2">{{ bean(62, 6, -15) }}</g>
+    <g class="sort-fall fall-3">{{ bean(80, 6, 35) }}</g>
+    <g class="sort-reject">{{ bean(56, 6, 0, "is-defect") }}</g>
+
+    <path d="M14 60 H106 L96 80 H24 Z" class="tray"/>
+    <rect x="12" y="57" width="96" height="5" rx="2" class="tray-rim"/>
+    {{ bean(34, 56, 10) }}
+    {{ bean(48, 55, -20) }}
+    {{ bean(62, 56, 15) }}
+    {{ bean(76, 55, -10) }}
+    {{ bean(88, 56, 25) }}
+
+{% elif code == "ROASTING" %}
+    {# Rotating roasting drum over flickering flames. #}
+    <path d="M44 12 q3 -5 0 -10" class="heat heat-1"/>
+    <path d="M60 10 q3 -5 0 -10" class="heat heat-2"/>
+    <path d="M76 12 q3 -5 0 -10" class="heat heat-3"/>
+
+    <rect x="34" y="62" width="4" height="20" class="stand"/>
+    <rect x="82" y="62" width="4" height="20" class="stand"/>
+    <rect x="28" y="80" width="64" height="4" rx="2" class="stand"/>
+
+    <circle cx="60" cy="40" r="25" class="drum"/>
+    <g class="roast-drum">
+        <circle cx="60" cy="40" r="20" class="drum-inner"/>
+        <line x1="60" y1="20" x2="60" y2="60" class="drum-spoke"/>
+        <line x1="40" y1="40" x2="80" y2="40" class="drum-spoke"/>
+        {{ bean(50, 32, 30, "roast-bean") }}
+        {{ bean(70, 34, -25, "roast-bean") }}
+        {{ bean(55, 50, 60, "roast-bean") }}
+        {{ bean(69, 49, 10, "roast-bean") }}
+    </g>
+    <circle cx="60" cy="40" r="4" class="drum-hub"/>
+
+    <path d="M48 78 q4 -12 8 0 z" class="flame flame-1"/>
+    <path d="M57 78 q4 -15 8 0 z" class="flame flame-2"/>
+    <path d="M66 78 q4 -12 8 0 z" class="flame flame-3"/>
+
+{% elif code == "PEELING" %}
+    {# Roasted bean cracks; husks blow away, nibs drop into the bowl. #}
+    <path d="M10 26 h18" class="air air-1"/>
+    <path d="M6 36 h22" class="air air-2"/>
+    <path d="M10 46 h18" class="air air-3"/>
+
+    <g class="husk husk-left">
+        <path d="M60 22 a13 15 0 0 0 0 30 q-5 -15 0 -30 z" class="husk-shell"/>
+    </g>
+    <g class="husk husk-right">
+        <path d="M60 22 a13 15 0 0 1 0 30 q5 -15 0 -30 z" class="husk-shell"/>
+    </g>
+
+    <rect x="56" y="34" width="4" height="4" rx="1" class="nib nib-1"/>
+    <rect x="61" y="36" width="4" height="3" rx="1" class="nib nib-2"/>
+    <rect x="58" y="40" width="3" height="4" rx="1" class="nib nib-3"/>
+
+    <path d="M38 70 H82 Q80 84 60 84 Q40 84 38 70 Z" class="bowl"/>
+    <rect x="48" y="68" width="5" height="3" rx="1" class="nib-static"/>
+    <rect x="56" y="67" width="5" height="4" rx="1" class="nib-static"/>
+    <rect x="64" y="68" width="5" height="3" rx="1" class="nib-static"/>
+
+{% elif code == "GRINDING" %}
+    {# Grinder wheel turns and cacao paste drips into the bowl. #}
+    <path d="M42 4 H78 L66 20 H54 Z" class="hopper"/>
+    <rect x="50" y="6" width="4" height="3" rx="1" class="nib-static"/>
+    <rect x="58" y="5" width="4" height="4" rx="1" class="nib-static"/>
+    <rect x="66" y="6" width="4" height="3" rx="1" class="nib-static"/>
+
+    <g class="grind-gear">
+        <circle cx="60" cy="38" r="15" class="gear-teeth"/>
+        <circle cx="60" cy="38" r="11" class="gear-body"/>
+        <circle cx="60" cy="38" r="3" class="drum-hub"/>
+    </g>
+
+    <rect x="57" y="53" width="6" height="6" class="spout"/>
+    <rect x="58.5" y="59" width="3" height="10" rx="1.5" class="paste-stream"/>
+    <circle cx="60" cy="62" r="2" class="paste-drop"/>
+
+    <path d="M38 72 H82 Q80 86 60 86 Q40 86 38 72 Z" class="bowl"/>
+    <rect x="41" y="74" width="38" height="8" rx="3" class="paste-level"/>
+
+{% elif code == "MOLDING" %}
+    {# Melted chocolate is poured and fills the mold cavities. #}
+    <g class="pour-pot">
+        <path d="M10 10 H38 L34 32 H14 Z" class="pot"/>
+        <path d="M38 12 L46 16" class="pot-lip"/>
+    </g>
+    <path d="M46 17 Q58 22 58 52" class="pour-stream"/>
+
+    <rect x="14" y="56" width="92" height="22" rx="4" class="mold-tray"/>
+    <g>
+        <rect x="22" y="60" width="20" height="14" rx="3" class="mold-cavity"/>
+        <rect x="50" y="60" width="20" height="14" rx="3" class="mold-cavity"/>
+        <rect x="78" y="60" width="20" height="14" rx="3" class="mold-cavity"/>
+        <rect x="22" y="60" width="20" height="14" rx="3" class="mold-fill fill-1"/>
+        <rect x="50" y="60" width="20" height="14" rx="3" class="mold-fill fill-2"/>
+        <rect x="78" y="60" width="20" height="14" rx="3" class="mold-fill fill-3"/>
+    </g>
+
+{% elif code == "PACKING" %}
+    {# Tablea pieces drop into the box, then the lid closes. #}
+    <circle cx="48" cy="10" r="7" class="pack-disc disc-1"/>
+    <circle cx="62" cy="10" r="7" class="pack-disc disc-2"/>
+    <circle cx="76" cy="10" r="7" class="pack-disc disc-3"/>
+
+    <rect x="30" y="46" width="60" height="36" rx="3" class="box"/>
+    <rect x="30" y="58" width="60" height="7" class="box-band"/>
+    <text x="60" y="76" class="box-label">TABLEA</text>
+    <g class="box-lid">
+        <rect x="30" y="40" width="60" height="7" rx="2" class="lid"/>
+    </g>
+
+{% else %}
+    {# Finished / unknown: a ready product box with a check mark. #}
+    <rect x="30" y="34" width="60" height="44" rx="4" class="box"/>
+    <rect x="30" y="46" width="60" height="7" class="box-band"/>
+    <circle cx="86" cy="30" r="13" class="done-badge"/>
+    <path d="M80 30 l4 4 l8 -8" class="done-check"/>
+{% endif %}
+
+</svg>
+</div>
+{%- endmacro %}

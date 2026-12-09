@@ -1,0 +1,391 @@
+
+/* =========================================
+   SABROSO "HOW TO USE" GUIDE
+   ========================================= */
+
+.guide-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff7ec;
+    border: 1px solid #e6d0b2;
+    color: #81502d;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.guide-open-btn:hover {
+    background: #f8ead8;
+}
+
+.guide-open-btn .q {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #81502d;
+    color: #fff;
+    font-size: 11px;
+}
+
+.guide-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(43, 28, 18, .55);
+    animation: guide-fade .2s ease;
+}
+
+.guide-dialog {
+    position: relative;
+    width: min(860px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(43, 28, 18, .35);
+    animation: guide-rise .25s ease;
+}
+
+.guide-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f5ede3;
+    color: #62452f;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.guide-close:hover {
+    background: #ecdfcf;
+}
+
+.guide-step {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 360px;
+}
+
+.guide-art {
+    display: grid;
+    place-items: center;
+    padding: 28px;
+    background:
+        radial-gradient(circle at 30% 20%, #fff3df 0, transparent 60%),
+        linear-gradient(160deg, #f7ead8, #ecd7bb);
+    border-radius: 18px 0 0 0;
+}
+
+.guide-art .stage-scene {
+    --scene-bg: #fffaf3;
+    box-shadow: 0 10px 30px rgba(98, 69, 47, .15);
+}
+
+.guide-text {
+    padding: 34px 38px 18px 32px;
+    color: #4f3b2c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.guide-text h2 {
+    margin: 6px 0 12px;
+    color: #38251a;
+    font-size: 23px;
+    line-height: 1.25;
+}
+
+.guide-text p {
+    margin: 0 0 12px;
+}
+
+.guide-text ul,
+.guide-text ol {
+    margin: 0 0 14px;
+    padding-left: 20px;
+}
+
+.guide-text li {
+    margin-bottom: 6px;
+}
+
+.guide-eyebrow {
+    color: #b0773e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.guide-tip {
+    background: #faf4ec;
+    border-left: 3px solid #c99243;
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+}
+
+.guide-link {
+    display: inline-block;
+    margin-top: 4px;
+    color: #81502d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.guide-link:hover {
+    text-decoration: underline;
+}
+
+.guide-mini-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0 !important;
+    counter-reset: flow;
+}
+
+.guide-mini-flow li {
+    counter-increment: flow;
+    background: #f5ede3;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 !important;
+}
+
+.guide-mini-flow li::before {
+    content: counter(flow) ". ";
+    color: #b0773e;
+}
+
+/* Icons used on non-animated steps */
+.guide-icon {
+    width: 150px;
+    height: 150px;
+    display: grid;
+    place-items: center;
+    border-radius: 28px;
+    background: #fffaf3;
+    box-shadow: 0 10px 30px rgba(98, 69, 47, .15);
+    animation: guide-bob 3s ease-in-out infinite;
+}
+
+.guide-icon svg {
+    width: 96px;
+    height: 96px;
+}
+
+.gi-top   { fill: #e0b27a; }
+.gi-left  { fill: #b07f3a; }
+.gi-right { fill: #8a6142; }
+.gi-wheel { fill: #4a3022; stroke: #fffaf3; stroke-width: 2; }
+
+.gi-arrow {
+    fill: none;
+    stroke: #81502d;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.guide-truck svg {
+    animation: guide-drive 2.5s ease-in-out infinite;
+}
+
+/* Batch queue illustration */
+.guide-queue {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 180px;
+}
+
+.q-item {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fffaf3;
+    border: 1px dashed #d6bf9f;
+    color: #a08b78;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.q-item::after {
+    content: "Waiting";
+    float: right;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.q-item.is-open {
+    border: 1px solid #3c7443;
+    background: #eef6ea;
+    color: #2f5d34;
+    animation: guide-glow 2s ease-in-out infinite;
+}
+
+.q-item.is-open::after {
+    content: "Open";
+}
+
+.q-more {
+    text-align: center;
+    color: #a08b78;
+}
+
+/* Rotating stage figure */
+.guide-stage-cycle {
+    text-align: center;
+}
+
+.guide-stage {
+    margin: 0;
+    animation: guide-fade .4s ease;
+}
+
+.guide-stage figcaption {
+    margin-top: 12px;
+    color: #62452f;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* Footer */
+.guide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 16px 24px;
+    border-top: 1px solid #efe4d6;
+}
+
+.guide-dots {
+    display: flex;
+    gap: 7px;
+}
+
+.guide-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: #e2d3c0;
+    cursor: pointer;
+    transition: width .2s ease, background-color .2s ease;
+}
+
+.guide-dot.is-active {
+    width: 24px;
+    background: #81502d;
+}
+
+.guide-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.guide-btn {
+    border: 1px solid #d9c8b4;
+    background: #fff;
+    color: #62452f;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-weight: 650;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.guide-btn:hover {
+    background: #f8f1e8;
+}
+
+.guide-skip {
+    border-color: transparent;
+    color: #8b7868;
+}
+
+.guide-primary {
+    background: #62452f;
+    border-color: #62452f;
+    color: #fff;
+}
+
+.guide-primary:hover {
+    background: #48311f;
+}
+
+@keyframes guide-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes guide-rise {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes guide-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+@keyframes guide-drive {
+    0%, 100% { transform: translateX(-4px); }
+    50%      { transform: translateX(4px); }
+}
+
+@keyframes guide-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(60, 116, 67, .35); }
+    50%      { box-shadow: 0 0 0 6px rgba(60, 116, 67, 0); }
+}
+
+@media (max-width: 720px) {
+    .guide-step {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .guide-art {
+        border-radius: 18px 18px 0 0;
+        padding: 22px;
+    }
+
+    .guide-text {
+        padding: 22px;
+    }
+
+    .guide-footer {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-overlay,
+    .guide-dialog,
+    .guide-icon,
+    .guide-truck svg,
+    .q-item.is-open,
+    .guide-stage {
+        animation: none !important;
+    }
+}
